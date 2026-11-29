@@ -148,7 +148,7 @@ f = plt.figure(figsize=(12,4))
 # plot position of TCP
 ax1 = f.add_subplot(1, 2, 1)
 ax1.plot(x_TCP, y_TCP, linewidth = 1, label = "x_TCP")
-ax1.scatter(x_TCP[0], y_TCP[1], c = 'g', marker  = 'x', label = "x_TCP(t_0)")
+ax1.scatter(x_TCP[0], y_TCP[0], c = 'g', marker  = 'x', label = "x_TCP(t_0)")
 ax1.scatter(final_state[0], final_state[1], c = 'r', marker = 'x', label = "x_TCP(t_f)")
 ax1.set_xlabel('x in m')
 ax1.set_ylabel('y in m')
