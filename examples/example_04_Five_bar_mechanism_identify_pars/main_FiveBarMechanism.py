@@ -59,16 +59,10 @@ final_state = None   # final constraints,
 #
 # -----------------------------------------------------------------------------
 #
-""" Define FD parameters - if required"""
+""" Define initial values for optimization variables zInit"""
 l_spring_1 = np.sqrt(5)
 l_spring_2 = np.sqrt(4.25)
-FD_pars = np.array([l_spring_1, l_spring_2])
-num_FD_pars = len(FD_pars)
-#
-# -----------------------------------------------------------------------------
-#
-""" Define initial values for optimization variables zInit"""
-zInit = FD_pars
+zInit = np.array([l_spring_1, l_spring_2])
 #
 # -----------------------------------------------------------------------------
 #
@@ -80,7 +74,7 @@ from optimization_toolbox import OptimCtrl, TimeOptimCtrl, ParamIdent
 #
 Opt_TB = ParamIdent(fds_path, fds_name,
                     fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name,
-                    num_ctrls, num_ctrl_grid_nodes, num_FD_pars,
+                    num_ctrls, num_ctrl_grid_nodes,
                     final_time, final_state,
                     path_FDdll)
 #
@@ -108,7 +102,7 @@ res = sp.optimize.minimize(fun         = Opt_TB.cost_fct_J,                    #
 # """ Update optimization variables in class and rerun simulation """
 Opt_TB.new_opt_vars(res.x)
 
-for i in range(0,num_FD_pars):
+for i in range(0, len(res.x)):
     print(f'{fds_dForce_dparam_name[i]} = {res.x[i]}')
 #
 # -----------------------------------------------------------------------------

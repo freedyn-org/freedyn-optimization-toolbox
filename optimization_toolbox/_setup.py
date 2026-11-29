@@ -27,11 +27,11 @@ def OptimCtrl(
     fds_ctrl_name: Sequence[str] | None,
     num_ctrls: int, 
     num_ctrl_grid_nodes: int, 
-    num_FD_pars: int, 
     final_time: float, 
     final_state: Union[np.ndarray, None],
     path_FDdll: None | str) -> Toolbox:
     
+    num_FD_pars = 0
     num_optVars = num_ctrls * num_ctrl_grid_nodes
     
     if final_state is None:
@@ -61,11 +61,11 @@ def TimeOptimCtrl(
     fds_ctrl_name: Sequence[str] | None,
     num_ctrls: int, 
     num_ctrl_grid_nodes: int, 
-    num_FD_pars: int, 
     final_time: float, 
     final_state: Union[np.ndarray, None],
     path_FDdll: None | str) -> Toolbox:
     
+    num_FD_pars = 0
     num_optVars = 1 + num_ctrls * num_ctrl_grid_nodes
     
     if final_state is None:
@@ -94,11 +94,11 @@ def ParamIdent(
     fds_ctrl_name: Sequence[str] | None,
     num_ctrls: int, 
     num_ctrl_grid_nodes: int, 
-    num_FD_pars: int, 
     final_time: float, 
     final_state: Union[np.ndarray, None],
     path_FDdll: None | str) -> Toolbox:
     
+    num_FD_pars = len(fds_dForce_dparam_name)
     num_optVars = num_FD_pars
     
     if final_state is None:

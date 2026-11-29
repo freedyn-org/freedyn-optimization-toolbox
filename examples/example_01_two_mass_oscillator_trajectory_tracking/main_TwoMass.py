@@ -58,12 +58,6 @@ final_state = None                # final constraints | if no, set: None
 #
 # -----------------------------------------------------------------------------
 #
-""" Define FD parameters - if required"""
-FD_pars = np.array([])                        # param to be optimized - no ctrl
-num_FD_pars =  len(FD_pars)
-#
-# -----------------------------------------------------------------------------
-#
 """ Define initial values for optimization variables zInit"""
 zInit = uDachInit
 #
@@ -77,7 +71,7 @@ from optimization_toolbox import OptimCtrl, TimeOptimCtrl, ParamIdent
 #
 Opt_TB = OptimCtrl(fds_path, fds_name,
                    fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name,
-                   num_ctrls, num_ctrl_grid_nodes, num_FD_pars,
+                   num_ctrls, num_ctrl_grid_nodes,
                    final_time, final_state,
                    path_FDdll)
 #

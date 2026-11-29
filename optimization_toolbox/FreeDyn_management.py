@@ -45,7 +45,6 @@ class FreeDyn(FreeDynBuffers):
         self.name_meas = name_fDmeas
         self.fds_dForce_dparam_name = fds_dForce_dparam_name
         self.FD_pars = None
-        self.num_FD_pars = num_FD_pars
         
         # System matrices and derivatives - Decision: dense or sparse layout
         self.SysMat = FreeDynBuffers.create(self.MBS_modeMAT_sparse, fds_dForce_dparam_name)
