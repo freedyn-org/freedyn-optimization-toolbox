@@ -164,7 +164,7 @@ Opt_TB.new_opt_vars(res.x)                              # Update optimization va
 num_steps = Opt_TB.FreeDyn.num_time_steps
 final_time = Opt_TB.OptimTask.final_time
 time = np.zeros(num_steps)                              
-u = np.zeros((num_ctrls, num_steps))                    # optimal control
+u = np.zeros((num_ctrls, num_steps))                    # optimal control: <OptimCtrl> or <TimeOptimCtrl>
 q = np.zeros((Opt_TB.FreeDyn.nDof, num_steps))          # redundant generalized coordinates
 qD = np.zeros((Opt_TB.FreeDyn.nDof, num_steps))         # redundant generalized velocities
     
