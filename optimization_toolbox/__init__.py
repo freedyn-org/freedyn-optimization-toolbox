@@ -3,9 +3,6 @@ from typing import Sequence, Union
 import numpy as np
 
 
-from user_fcts import UserFunctions
-
-
 from .toolbox import OptimTB
 
 from .update_optim_vars_if_changed import UpdateOCP, UpdateTOCP, UpdateParamIdent
@@ -20,7 +17,8 @@ from .adjGrad_wrt_FD_param import adjGrads_Param
 # =============================================================================
 # Optimal control problem with fixed final time
 # =============================================================================
-def _setup_optim_ctrl(path_FDdll: None | str,
+def _setup_optim_ctrl(user_fcts,
+                      path_FDdll: None | str,
                       fds_path: str, 
                       fds_name: str,
                       fds_dForce_dparam_name: Sequence[str],
@@ -36,7 +34,7 @@ def _setup_optim_ctrl(path_FDdll: None | str,
 
     freedyn = FreeDyn(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name)
     ctrl = Control(num_ctrls, num_ctrl_grid_nodes, fds_ctrl_name)
-    userFcts = UserFunctions(fds_meas_name, freedyn.nDof, num_xF, num_ctrls)
+    userFcts = user_fcts(fds_meas_name, freedyn.nDof, num_xF, num_ctrls)
     adjGrads = adjGrads_OCP(freedyn, ctrl, num_xF)
     optim_task = OptimTask(UpdateOCP, userFcts, adjGrads, freedyn, ctrl, 
                           num_optVars, num_xF, final_time, final_state,
@@ -48,7 +46,8 @@ def _setup_optim_ctrl(path_FDdll: None | str,
 # =============================================================================
 # Optimal control problem with free final time
 # =============================================================================
-def _setup_time_optim_ctrl(path_FDdll: None | str,                           
+def _setup_time_optim_ctrl(user_fcts,
+                           path_FDdll: None | str,
                            fds_path: str,
                            fds_name: str,
                            fds_dForce_dparam_name: Sequence[str],
@@ -64,7 +63,7 @@ def _setup_time_optim_ctrl(path_FDdll: None | str,
     
     freedyn = FreeDyn(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name)
     ctrl = Control(num_ctrls, num_ctrl_grid_nodes, fds_ctrl_name)
-    userFcts = UserFunctions(fds_meas_name, freedyn.nDof, num_xF, num_ctrls)
+    userFcts = user_fcts(fds_meas_name, freedyn.nDof, num_xF, num_ctrls)
     adjGrads = adjGrads_TOCP(freedyn, ctrl, num_xF)
     optim_task = OptimTask(UpdateTOCP, userFcts, adjGrads, freedyn, ctrl, 
                           num_optVars, num_xF, final_time, final_state, 
@@ -75,7 +74,8 @@ def _setup_time_optim_ctrl(path_FDdll: None | str,
 # =============================================================================
 # Parameter Identification with fixed final time
 # =============================================================================
-def _setup_param_ident(path_FDdll: None | str,
+def _setup_param_ident(user_fcts,
+                       path_FDdll: None | str,
                        fds_path: str,
                        fds_name: str,
                        fds_dForce_dparam_name: Sequence[str],
@@ -88,7 +88,7 @@ def _setup_param_ident(path_FDdll: None | str,
 
     freedyn = FreeDyn(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name)
     ctrl = None
-    userFcts = UserFunctions(fds_meas_name, freedyn.nDof, num_xF, num_optVars)
+    userFcts = user_fcts(fds_meas_name, freedyn.nDof, num_xF, num_optVars)
     adjGrads = adjGrads_Param(freedyn, num_xF, num_optVars)
     optim_task = OptimTask(UpdateParamIdent, userFcts, adjGrads, freedyn, ctrl, 
                           num_optVars, num_xF, final_time, final_state,

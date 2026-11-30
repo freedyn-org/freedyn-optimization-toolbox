@@ -9,6 +9,9 @@ import matplotlib.pyplot as plt
 #
 # Path of main file
 path_main = Path(__file__).resolve().parent
+
+# Load user fcts
+from user_fcts import UserFcts
 #
 # -----------------------------------------------------------------------------
 #
@@ -80,7 +83,7 @@ for loop_Limit in range(0, num_ctrls):
 # Use "TimeOptimCtrl" for Optimal Control Problems with free final time
 # Use "ParamIdent" for Parameter-Identification with fixed final time
 #
-TB = OptimTB.TimeOptimCtrl(path_FDdll, fds_path, fds_name,
+TB = OptimTB.TimeOptimCtrl(UserFcts, path_FDdll, fds_path, fds_name,
                            fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name,
                            num_ctrls, num_ctrl_grid_nodes,
                            final_time_init, final_state)

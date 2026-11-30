@@ -9,6 +9,9 @@ import matplotlib.pyplot as plt
 #
 # Path of main file
 path_main = Path(__file__).resolve().parent
+
+# Load user fcts
+from user_fcts import UserFcts
 #
 # -----------------------------------------------------------------------------
 #
@@ -71,7 +74,7 @@ zInit = np.array([l_spring_1, l_spring_2])
 # Use "TimeOptimCtrl" for Optimal Control Problems with free final time
 # Use "ParamIdent" for Parameter-Identification with fixed final time
 #
-TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name,
+TB = OptimTB.ParamIdent(UserFcts, path_FDdll, fds_path, fds_name,
                         fds_dForce_dparam_name, fds_meas_name,
                         final_time, final_state)
 #
@@ -96,7 +99,7 @@ res = sp.optimize.minimize(method      = 'SLSQP',                              #
 #
 # -----------------------------------------------------------------------------
 #
-# """ Update optimization variables in class and rerun simulation """
+""" Update optimization variables in class and rerun simulation """
 TB.new_opt_vars(res.x)
 
 for i in range(0, len(res.x)):
