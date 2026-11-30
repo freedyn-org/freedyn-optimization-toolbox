@@ -76,22 +76,22 @@ These are the only quantities, which have to be implemented by the user.
   	<tr>
       <td>$\mathcal{L}$</td>
       <td> - </td>
-      <td><code>get_lagrangian(self, dataOpt, FreeDyn, Ctrl, z)</code></td>
+      <td><code>get_lagrangian(self, dataOpt, FreeDyn, Ctrl)</code></td>
     </tr>
     <tr>
       <td>$\mathcal{L}_{\mathbf{q}}$</td>
       <td><code>self.dLdq</code></td>
-      <td><code>get_lagrangian_dq(self, FreeDyn, z)</code></td>
+      <td><code>get_lagrangian_dq(self, FreeDyn)</code></td>
     </tr>
 	  <tr>
       <td>$\mathcal{L}_{\mathbf{v}}$</td>
       <td><code>self.dLdv</code></td>
-      <td><code>get_lagrangian_dv(self, FreeDyn, z)</code></td>
+      <td><code>get_lagrangian_dv(self, FreeDyn)</code></td>
     </tr>
 	  <tr>
       <td>$\mathcal{L}_{\mathbf{u}}$</td>
       <td><code>self.dLdu</code></td>
-      <td><code>get_lagrangian_du(self, dataOpt, FreeDyn, Ctrl, z)</code></td>
+      <td><code>get_lagrangian_du(self, dataOpt, FreeDyn, Ctrl)</code></td>
     </tr>
 	<tr>
       <td>$\boldsymbol{\phi}$</td>
