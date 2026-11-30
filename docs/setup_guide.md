@@ -89,7 +89,7 @@ These are the only quantities, which have to be implemented by the user.
       <td><code>get_lagrangian_dv(self, FreeDyn)</code></td>
     </tr>
 	  <tr>
-      <td>$\mathcal{L}_{\mathbf{u}}$</td>
+      <td>$\mathcal{L}_{\mathrm{ForcePar}}$</td>
       <td><code>self.dLdu</code></td>
       <td><code>get_lagrangian_du(self, dataOpt, FreeDyn, Ctrl)</code></td>
     </tr>
