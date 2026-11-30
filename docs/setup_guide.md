@@ -60,6 +60,9 @@ $$
 The evaluation of the Lagrangian of the optimization problem $\mathcal{L}$ and the final constraints $\boldsymbol{\phi}$ as well as their derivatives is carried out in `user_fcts.py`.
 These are the only quantities, which have to be implemented by the user.
 
+- $\mathcal{L}_{\mathrm{ForceVars}}$
+	- &lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt;: Partial derivative of $\mathcal{L}$ with respect to the control $\mathbf{u}(t)$
+	- &lt;ParamIdent&gt;: Partial derivative of $\mathcal{L}$ with respect to force-related parameters
 - The buffers of all derivatives are allocated, when the FreeDyn Optimization Toolbox is initialized
 - To zero all entries in the buffer, use `.fill(0.0)`
 - If a symbol = 0, then only `return None`
@@ -76,22 +79,22 @@ These are the only quantities, which have to be implemented by the user.
   	<tr>
       <td>$\mathcal{L}$</td>
       <td> - </td>
-      <td><code>get_lagrangian(self, dataOpt, FreeDyn, Ctrl, z)</code></td>
+      <td><code>get_lagrangian(self, dataOpt, FreeDyn, Ctrl)</code></td>
     </tr>
     <tr>
       <td>$\mathcal{L}_{\mathbf{q}}$</td>
       <td><code>self.dLdq</code></td>
-      <td><code>get_lagrangian_dq(self, FreeDyn, z)</code></td>
+      <td><code>get_lagrangian_dq(self, FreeDyn)</code></td>
     </tr>
 	  <tr>
       <td>$\mathcal{L}_{\mathbf{v}}$</td>
       <td><code>self.dLdv</code></td>
-      <td><code>get_lagrangian_dv(self, FreeDyn, z)</code></td>
+      <td><code>get_lagrangian_dv(self, FreeDyn)</code></td>
     </tr>
 	  <tr>
-      <td>$\mathcal{L}_{\mathbf{u}}$</td>
-      <td><code>self.dLdu</code></td>
-      <td><code>get_lagrangian_du(self, dataOpt, FreeDyn, Ctrl, z)</code></td>
+      <td>$\mathcal{L}_{\mathrm{ForceVars}}$</td>
+      <td><code>self.dLdFvars</code></td>
+      <td><code>get_lagrangian_dForceVars(self, dataOpt, FreeDyn, Ctrl)</code></td>
     </tr>
 	<tr>
       <td>$\boldsymbol{\phi}$</td>
@@ -164,7 +167,7 @@ Opt_TB.new_opt_vars(res.x)                              # Update optimization va
 num_steps = Opt_TB.FreeDyn.num_time_steps
 final_time = Opt_TB.OptimTask.final_time
 time = np.zeros(num_steps)                              
-u = np.zeros((num_ctrls, num_steps))                    # optimal control
+u = np.zeros((num_ctrls, num_steps))                    # optimal control: <OptimCtrl> or <TimeOptimCtrl>
 q = np.zeros((Opt_TB.FreeDyn.nDof, num_steps))          # redundant generalized coordinates
 qD = np.zeros((Opt_TB.FreeDyn.nDof, num_steps))         # redundant generalized velocities
     
