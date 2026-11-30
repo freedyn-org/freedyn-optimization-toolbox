@@ -142,11 +142,11 @@ Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_na
 ```python
 import scipy as sp
 
-res = sp.optimize.minimize(fun         = Opt_TB.cost_fct_J,                    # cost function
+res = sp.optimize.minimize(method      = 'SLSQP',                              # optimization method
                            x0          = zInit,                                # initial values
-                           method      = 'SLSQP',                              # optimization method
-                           jac         = Opt_TB.grad_cost_fct_J,               # gradient of cost function
                            bounds      = sp.optimize.Bounds(lb, ub),           # lower and upper bounds
+                           fun         = Opt_TB.cost_fct_J,                    # cost function
+                           jac         = Opt_TB.grad_cost_fct_J,               # gradient of cost function
                            constraints = {'type':'eq',                         # non-linear constraints
                                           'fun':Opt_TB.final_constr_eq_Phi, 
                                           'jac':Opt_TB.grad_final_constr_eq_Phi},
