@@ -3,13 +3,18 @@ import numpy as np
 class OptimTask():
     
     def __init__(self, UpdateOptimVars, UserFunctions, AdjGrad, FreeDyn, Ctrl,
-                 nOptVars, num_xF,
-                 tF, xF):
+                 num_opt_vars, num_xF,
+                 tF, xF,
+                 FD_pars_name):
         
-        self.num_opt_vars = nOptVars
+        self.num_opt_vars = num_opt_vars
         self.num_xF = num_xF
         self.final_time = tF
         self.xF = xF
+        
+        # FreeDyn parameters which are optimized 
+        self.FD_pars_name = FD_pars_name
+        self.FD_pars = None
         
         self.UpdateOptimVars = UpdateOptimVars()
         self.adjGrads = AdjGrad

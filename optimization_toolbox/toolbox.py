@@ -1,4 +1,4 @@
-class Toolbox():
+class OptimTB:
     
     def __init__(self, freedyn, ctrl, optim_task):
         

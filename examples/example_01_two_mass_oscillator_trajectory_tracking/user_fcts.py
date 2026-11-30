@@ -4,7 +4,10 @@ import math
 
 class UserFunctions():
     
-    def __init__(self, num_q, num_xF, num_ctrl):
+    def __init__(self, fds_meas_name, num_q, num_xF, num_ctrl):
+        
+        # FreeDyn Measures evaluated in user functions
+        self.fds_meas = fds_meas_name
         
         # Allocate matrices for derivatives of lagrangian: L_q , L_v , L_u
         self.dLdq = np.zeros(num_q)                            # do not change 

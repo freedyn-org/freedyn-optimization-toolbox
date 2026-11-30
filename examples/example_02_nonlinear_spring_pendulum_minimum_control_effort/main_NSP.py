@@ -32,6 +32,7 @@ if path_FDApi is not None:
 # Path to optimization_toolbox
 path_folder_optim_toolbox = str(path_main.parent.parent)
 sys.path.insert(0, path_folder_optim_toolbox)
+from optimization_toolbox import OptimTB
 #
 # -----------------------------------------------------------------------------
 #
@@ -64,29 +65,27 @@ zInit = uDachInit
 # -----------------------------------------------------------------------------
 #
 """  Choose Optimization with/without final constraints Phi """
-from optimization_toolbox import OptimCtrl, TimeOptimCtrl, ParamIdent
 # Use "OptimCtrl" for Optimal Control Problems with fixed final time
 # Use "TimeOptimCtrl" for Optimal Control Problems with free final time
 # Use "ParamIdent" for Parameter-Identification with fixed final time
 #
-Opt_TB = OptimCtrl(fds_path, fds_name,
-                   fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name,
-                   num_ctrls, num_ctrl_grid_nodes,
-                   final_time, final_state,
-                   path_FDdll)
+TB = OptimTB.OptimCtrl(path_FDdll, fds_path, fds_name,
+                       fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name,
+                       num_ctrls, num_ctrl_grid_nodes,
+                       final_time, final_state)
 #
 # -----------------------------------------------------------------------------
 #
 """  Set up of the optimization-toolbox """
 # Add or comment out – according to the optimization problem
-res = sp.optimize.minimize(fun         = Opt_TB.cost_fct_J,                    # cost function
+res = sp.optimize.minimize(method      = 'SLSQP',                              # optimization method
                            x0          = zInit,                                # initial values
-                           method      = 'SLSQP',                              # optimization method
-                           jac         = Opt_TB.grad_cost_fct_J,               # gradient of cost function
-                           # bounds      = sp.optimize.Bounds(lb, ub),           # lower and upper bounds
+                           # bounds      = sp.optimize.Bounds(lb, ub),           # lower/upper bounds of z
+                           fun         = TB.cost_fct_J,                        # cost function
+                           jac         = TB.grad_cost_fct_J,                   # gradient of cost function
                            constraints = {'type':'eq',                         # non-linear constraints
-                                          'fun':Opt_TB.final_constr_eq_Phi, 
-                                          'jac':Opt_TB.grad_final_constr_eq_Phi},
+                                          'fun':TB.final_constr_eq_Phi, 
+                                          'jac':TB.grad_final_constr_eq_Phi},
                            options     = {'disp': True, 
                                           'iprint': 2, 
                                           'ftol': 1e-8, 
@@ -97,29 +96,29 @@ res = sp.optimize.minimize(fun         = Opt_TB.cost_fct_J,                    #
 # -----------------------------------------------------------------------------
 #
 """ Update optimization variables in class and rerun simulation """
-Opt_TB.new_opt_vars(res.x)
-# Opt_TB.FreeDyn.write_ctrl_dataSPL()
+TB.new_opt_vars(res.x)
+# TB.FreeDyn.write_ctrl_dataSPL()
 #
 # -----------------------------------------------------------------------------
 #
 """ Get data for plots """
-t = np.zeros(Opt_TB.FreeDyn.num_time_steps)                    # physical time t
-tau = np.zeros(Opt_TB.FreeDyn.num_time_steps)                  # normalized time scale [0;1]
-uInit = np.zeros((num_ctrls, Opt_TB.FreeDyn.num_time_steps))   # initial control
-u = np.zeros((num_ctrls, Opt_TB.FreeDyn.num_time_steps))       # optimal control
-q = np.zeros((Opt_TB.FreeDyn.nDof, Opt_TB.FreeDyn.num_time_steps))      # gen. red. coordinates
-qD = np.zeros((Opt_TB.FreeDyn.nDof, Opt_TB.FreeDyn.num_time_steps))     # gen. red. velocities
-spring_l = np.zeros(Opt_TB.FreeDyn.num_time_steps)             # length of the spring
+t = np.zeros(TB.FreeDyn.num_time_steps)                    # physical time t
+tau = np.zeros(TB.FreeDyn.num_time_steps)                  # normalized time scale [0;1]
+uInit = np.zeros((num_ctrls, TB.FreeDyn.num_time_steps))   # initial control
+u = np.zeros((num_ctrls, TB.FreeDyn.num_time_steps))       # optimal control
+q = np.zeros((TB.FreeDyn.nDof, TB.FreeDyn.num_time_steps))      # gen. red. coordinates
+qD = np.zeros((TB.FreeDyn.nDof, TB.FreeDyn.num_time_steps))     # gen. red. velocities
+spring_l = np.zeros(TB.FreeDyn.num_time_steps)             # length of the spring
 
-for i in range(Opt_TB.FreeDyn.num_time_steps-1, -1, -1): 
-   Opt_TB.FreeDyn.fetch_and_update_states_at_index(i)
-   t[i] = Opt_TB.FreeDyn.API.t
-   tau[i] = t[i]/Opt_TB.OptimTask.final_time
-   uInit[:,i] = Opt_TB.Ctrl.get_u_for_GridNodes(tau[i], uDachInit)
-   u[:,i] = Opt_TB.Ctrl.get_u(tau[i])  
-   q[:,i] = Opt_TB.FreeDyn.API.Q[:, 0]
-   qD[:,i] = Opt_TB.FreeDyn.API.Qd[:, 0]
-   spring_l[i] = Opt_TB.FreeDyn.API.get_measure_value("l") 
+for i in range(TB.FreeDyn.num_time_steps-1, -1, -1): 
+   TB.FreeDyn.fetch_and_update_states_at_index(i)
+   t[i] = TB.FreeDyn.API.t
+   tau[i] = t[i]/TB.OptimTask.final_time
+   uInit[:,i] = TB.Ctrl.get_u_for_GridNodes(tau[i], uDachInit)
+   u[:,i] = TB.Ctrl.get_u(tau[i])  
+   q[:,i] = TB.FreeDyn.API.Q[:, 0]
+   qD[:,i] = TB.FreeDyn.API.Qd[:, 0]
+   spring_l[i] = TB.FreeDyn.API.get_measure_value("l") 
 #
 # -----------------------------------------------------------------------------
 #
@@ -171,4 +170,4 @@ plt.show()
 #
 # -----------------------------------------------------------------------------
 #
-Opt_TB.FreeDyn.delete_model()
+TB.FreeDyn.delete_model()

@@ -2,22 +2,18 @@ import numpy as np
 
 class Control:
     
-    def __init__(self, num_ctrls, num_grid_nodes):
+    def __init__(self, num_ctrls, num_grid_nodes, fds_ctrl_name):
         
+        self.fds_ctrl_name = fds_ctrl_name
         self.num_ctrls = num_ctrls
+        self.num_grid_nodes = num_grid_nodes
+        self.grid_nodes = None
         
+        self.grid_tau = np.linspace(0, 1, num_grid_nodes)
+        self.spline_time_invariant()
         
-        if num_ctrls > 0:
-            self.num_grid_nodes = num_grid_nodes
-            self.grid_nodes = None
-            
-            self.grid_tau = np.linspace(0, 1, num_grid_nodes)
-            self.spline_time_invariant()
-            
-            self.buff_vecC = np.zeros(num_grid_nodes)
-            self.buff_dCdtau_uDach = np.zeros(num_ctrls)
-            
-        # print('class Control initialized')
+        self.buff_vecC = np.zeros(num_grid_nodes)
+        self.buff_dCdtau_uDach = np.zeros(num_ctrls)
 
 # -----------------------------------------------------------------------------
 
