@@ -16,6 +16,13 @@ Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_na
 <table>
   <thead>
     <tr>
+      <th>Parameter</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
       <td>path_FDdll</td>
       <td><code>None</code><br> 
           <code>str</code>
@@ -25,13 +32,6 @@ Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_na
           x) <code>str</code> : FreeDyn Python bindings are download without installing
       </td>
     </tr>
-    <tr>
-      <th>Parameter</th>
-      <th>Type</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
     <tr>
       <td>fds_path</td>
       <td><code>str</code></td>
