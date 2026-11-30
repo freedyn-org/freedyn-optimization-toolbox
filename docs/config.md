@@ -16,6 +16,16 @@ Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_na
 <table>
   <thead>
     <tr>
+      <td>path_FDdll</td>
+      <td><code>None</code><br> 
+          <code>str</code>
+      </td>
+      <td>Path to <code>freedyn.dll</code> <br>
+          x) <code>None</code> : pip install freedyn<br>
+          x) <code>str</code> : FreeDyn Python bindings are download without installing
+      </td>
+    </tr>
+    <tr>
       <th>Parameter</th>
       <th>Type</th>
       <th>Description</th>
@@ -94,16 +104,6 @@ Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_na
       <td>Possible constraints at final time $\boldsymbol{\phi}$<br>
           x) <code>None</code> : No $\boldsymbol{\phi}$ nor target final_state<br>
           x) <code>numpy.ndarray</code> : Assign target final_state for each $\boldsymbol{\phi}$ in <code>user_fcts.py</code>
-      </td>
-    </tr>
-    <tr>
-      <td>path_FDdll</td>
-      <td><code>None</code><br> 
-          <code>str</code>
-      </td>
-      <td>Path to <code>freedyn.dll</code> <br>
-          x) <code>None</code> : pip install freedyn<br>
-          x) <code>str</code> : FreeDyn Python bindings are download without installing
       </td>
     </tr>
   </tbody>
