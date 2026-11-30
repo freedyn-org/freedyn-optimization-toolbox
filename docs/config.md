@@ -59,36 +59,23 @@ Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_na
     </tr>
     <tr>
       <td>fds_ctrl_name</td>
-      <td><code>None</code><br> 
-          <code>Sequence[str]</code>
-      </td>
-      <td>FreeDyn control splines<br>
-          x) <code>None</code> : &lt;ParamIdent&gt;<br>
-          x) <code>Sequence[str]</code> : &lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt;
+      <td><code>Sequence[str]</code></td>
+      <td>&lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt;<br>
+          FreeDyn control splines
       </td>
     </tr>
     <tr>
       <td>num_ctrls</td>
       <td><code>int</code></td>
-      <td>Number of controls<br>
-          x) &lt;ParamIdent&gt; : num_ctrls $= 0$<br>
-          x) &lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt; : num_ctrls $> 0$
+      <td>&lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt;<br>
+        Number of controls
       </td>
     </tr>
     <tr>
       <td>num_ctrl_grid_nodes</td>
       <td><code>int</code></td>
-      <td>Number of grid nodes per control<br>
-          x) &lt;ParamIdent&gt; : num_ctrl_grid_nodes $= 0$<br>
-          x) &lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt; : num_ctrl_grid_nodes $> 0$ 
-      </td>
-    </tr>
-    <tr>
-      <td>num_FD_pars</td>
-      <td><code>int</code></td>
-      <td>Number of FreeDyn parameters<br>
-          x) &lt;ParamIdent&gt; : num_FD_pars $> 0$<br>
-          x) &lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt; : num_FD_pars $= 0$ 
+      <td>&lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt;<br>
+          Number of grid nodes per control
       </td>
     </tr>
     <tr>
