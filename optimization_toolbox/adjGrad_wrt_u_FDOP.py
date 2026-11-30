@@ -21,7 +21,7 @@ class adjGrads_OCP():
             self.adjGrad_Phi_buff_view1 = self.adjGrad_Phi_buff[1].reshape(num_xF, ctrl_all)
 # -----------------------------------------------------------------------------        
 
-    def adjGrad_J(self, dataOpt, UserFcts, FreeDyn, Ctrl, z):
+    def adjGrad_J(self, dataOpt, UserFcts, FreeDyn, Ctrl):
         
         """ Gradient of the cost functioncal J w.r.t. uDach 
             Numerical integration by the trapezoidal rule: use t_i , t_i+1 """
@@ -31,23 +31,23 @@ class adjGrads_OCP():
         FreeDyn.fetch_and_update_states_at_index(FreeDyn.num_time_steps-1)
         tRight = FreeDyn.API.t
         self.BC_FDOP.get_consistent_BC_J(self.BDF, FreeDyn) 
-        UserFcts.get_lagrangian_du(dataOpt, FreeDyn, Ctrl, z)
+        UserFcts.get_lagrangian_dForceVars(dataOpt, FreeDyn, Ctrl)
         FreeDyn.update_dForce_dFDparam()
-        dLdu_adjP_fdu = UserFcts.dLdu + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
+        Ldu_adjP_fdu = UserFcts.dLdFvars + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
         Ctrl.update_vecC(tRight/dataOpt.final_time)
-        np.outer(dLdu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
+        np.outer(Ldu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
         
         """ BDF order 1 """
         idx_buff = 1 - idx_buff
         FreeDyn.fetch_and_update_states_at_index(FreeDyn.num_time_steps-2)
         tLeft = FreeDyn.API.t
         deltaT = tRight - tLeft
-        self.BDF.BDForder1_singleStep_J(UserFcts, FreeDyn, z, deltaT)        
-        UserFcts.get_lagrangian_du(dataOpt, FreeDyn, Ctrl, z)
+        self.BDF.BDForder1_singleStep_J(UserFcts, FreeDyn, deltaT)
+        UserFcts.get_lagrangian_dForceVars(dataOpt, FreeDyn, Ctrl)
         FreeDyn.update_dForce_dFDparam()
-        dLdu_adjP_fdu = UserFcts.dLdu + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
+        Ldu_adjP_fdu = UserFcts.dLdFvars + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
         Ctrl.update_vecC(tLeft/dataOpt.final_time)
-        np.outer(dLdu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
+        np.outer(Ldu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
         dJdu = deltaT * (self.adjGrad_J_buff_view0 + self.adjGrad_J_buff_view1)
                 
         """ BDF order 2 """        
@@ -57,12 +57,12 @@ class adjGrads_OCP():
             FreeDyn.fetch_and_update_states_at_index(i)
             tLeft = FreeDyn.API.t
             deltaT = tRight - tLeft
-            self.BDF.BDForder2_singleStep_J(UserFcts, FreeDyn, z, deltaT)
-            UserFcts.get_lagrangian_du(dataOpt, FreeDyn, Ctrl, z)
+            self.BDF.BDForder2_singleStep_J(UserFcts, FreeDyn, deltaT)
+            UserFcts.get_lagrangian_dForceVars(dataOpt, FreeDyn, Ctrl)
             FreeDyn.update_dForce_dFDparam()
-            dLdu_adjP_fdu = UserFcts.dLdu + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
+            Ldu_adjP_fdu = UserFcts.dLdFvars + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
             Ctrl.update_vecC(tLeft/dataOpt.final_time)
-            np.outer(dLdu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
+            np.outer(Ldu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
             dJdu += deltaT * (self.adjGrad_J_buff_view0 + self.adjGrad_J_buff_view1)
             
         dJdu *= 0.5 
@@ -70,7 +70,7 @@ class adjGrads_OCP():
         return dJdu
 # -----------------------------------------------------------------------------    
     
-    def adjGrad_Phi(self, dataOpt, UserFcts, FreeDyn, Ctrl, z):
+    def adjGrad_Phi(self, dataOpt, UserFcts, FreeDyn, Ctrl):
         
         """ Gradient of the final constraints Phi w.r.t. uDach 
             Numerical integration by the trapezoidal rule: use t_i , t_i+1 """

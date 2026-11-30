@@ -9,10 +9,10 @@ class UserFunctions():
         # FreeDyn Measures evaluated in user functions
         self.fds_meas = fds_meas_name
         
-        # Allocate matrices for derivatives of lagrangian: L_q , L_v , L_u
+        # Allocate matrices for derivatives of lagrangian: L_q , L_v , L_Fvars
         self.dLdq = np.zeros(num_q)                                            # do not change 
         self.dLdv = np.zeros(num_q)                                            # do not change 
-        self.dLdu = np.zeros(num_ctrl)                                         # do not change 
+        self.dLdFvars = np.zeros(num_ctrl)                                     # do not change 
         
         # Allocate matrices for derivatives of final constraints: Phi_q , Phi_v
         if num_xF > 0:
@@ -22,7 +22,7 @@ class UserFunctions():
         print("User functions loaded")
 # -----------------------------------------------------------------------------
 
-    def get_lagrangian(self, dataOpt, FreeDyn, Ctrl, z):
+    def get_lagrangian(self, dataOpt, FreeDyn, Ctrl):
         
         # lagrangian of the optimization problem: J = \int_{t_0}^{t_f} L dt
         
@@ -31,7 +31,7 @@ class UserFunctions():
         return L
 # -----------------------------------------------------------------------------
 
-    def get_lagrangian_dq(self, FreeDyn, z):
+    def get_lagrangian_dq(self, FreeDyn):
         
         # Allocated in __init__ as self.dLdq = np.zeros(FreeDyn.nDof)
         # If you want to zero all entries, use self.dLdq.fill(0.0)
@@ -41,7 +41,7 @@ class UserFunctions():
         return None
 # -----------------------------------------------------------------------------
 
-    def get_lagrangian_dv(self, FreeDyn, z):
+    def get_lagrangian_dv(self, FreeDyn):
         
         # Allocated in __init__ as self.dLdv = np.zeros(FreeDyn.nDof)
         # If you want to zero all entries, use self.dLdv.fill(0.0)
@@ -51,12 +51,12 @@ class UserFunctions():
         return None
 # -----------------------------------------------------------------------------
 
-    def get_lagrangian_du(self, dataOpt, FreeDyn, Ctrl, z):
+    def get_lagrangian_dForceVars(self, dataOpt, FreeDyn, Ctrl):
         
-        # Allocated in __init__ as self.dLdu = np.zeros(FreeDyn.nDof)
-        # If you want to zero all entries, use self.dLdu.fill(0.0)
-        # If you want to access an element, use self.dLdu[i] = ...
-        # If dLdu = 0, then only use "return None"
+        # Allocated in __init__ as self.dLdFvars = np.zeros(FreeDyn.nDof)
+        # If you want to zero all entries, use self.dLdFvars.fill(0.0)
+        # If you want to access an element, use self.dLdFvars[i] = ...
+        # If dLdFvars = 0, then only use "return None"
         
         return None
 # -----------------------------------------------------------------------------

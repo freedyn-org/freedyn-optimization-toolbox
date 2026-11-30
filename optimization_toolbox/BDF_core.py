@@ -82,8 +82,8 @@ class BDF():
         self.BDF1_eta1 = -self.BDF1_eta0
 # -----------------------------------------------------------------------------        
         
-    def BDForder1_singleStep_J(self, UserFcts, FreeDyn, z, deltaT):
-        self.shared_pre_steps_J(UserFcts, FreeDyn, z)                           # memory independent
+    def BDForder1_singleStep_J(self, UserFcts, FreeDyn, deltaT):
+        self.shared_pre_steps_J(UserFcts, FreeDyn)                              # memory independent
         self.order1_coeffs_eta(deltaT)
         self.order1_post_steps_J(UserFcts, FreeDyn)                             # memory dependent
 
@@ -107,8 +107,8 @@ class BDF():
         self.BDF2_eta2 = diff_01 / (diff_02 * diff_12)                          # eta_2 
 # -----------------------------------------------------------------------------        
         
-    def BDForder2_singleStep_J(self, UserFcts, FreeDyn, z, deltaT):
-        self.shared_pre_steps_J(UserFcts, FreeDyn, z)                           # memory independent
+    def BDForder2_singleStep_J(self, UserFcts, FreeDyn, deltaT):
+        self.shared_pre_steps_J(UserFcts, FreeDyn)                              # memory independent
         self.order2_coeffs_eta(deltaT)
         self.order2_post_steps_J(UserFcts, FreeDyn)                             # memory dependent
 
@@ -121,14 +121,14 @@ class BDF():
 # BDF Routine: Shared pre steps - memory independent
 # =============================================================================
 
-    def shared_pre_steps_J(self, UserFcts, FreeDyn, z):
+    def shared_pre_steps_J(self, UserFcts, FreeDyn):
         
         # Compute M(s_n-1) * adjP(s_n-1) - must before update_MBS_SysMat, because s_n-1 is needed!
         self.buff_M_x_AdjP_J[self.buff_idx1, :] = FreeDyn.SysMat.M @ self.adjP_J
 
         # Updates user functions to time step s_n
-        UserFcts.get_lagrangian_dq(FreeDyn, z)
-        UserFcts.get_lagrangian_dv(FreeDyn, z)
+        UserFcts.get_lagrangian_dq(FreeDyn)
+        UserFcts.get_lagrangian_dv(FreeDyn)
         
         # update_sys_mat_for_BDF() is carried out within _dense/_spare
 # ----------------------------------------------------------------------------- 

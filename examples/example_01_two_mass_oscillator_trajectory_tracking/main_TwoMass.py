@@ -65,7 +65,6 @@ zInit = uDachInit
 # -----------------------------------------------------------------------------
 #
 """  Choose Optimization with/without final constraints Phi """
-from optimization_toolbox import OptimTB
 # Use "OptimCtrl" for Optimal Control Problems with fixed final time
 # Use "TimeOptimCtrl" for Optimal Control Problems with free final time
 # Use "ParamIdent" for Parameter-Identification with fixed final time
