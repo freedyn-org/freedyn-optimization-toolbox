@@ -60,6 +60,9 @@ $$
 The evaluation of the Lagrangian of the optimization problem $\mathcal{L}$ and the final constraints $\boldsymbol{\phi}$ as well as their derivatives is carried out in `user_fcts.py`.
 These are the only quantities, which have to be implemented by the user.
 
+- $\mathcal{L}_{\mathrm{ForceVar}}$
+	- &lt;OptimCtrl&gt; or &lt;TimeOptimCtrl&gt;: Partial derivative of $\mathcal{L}$ with respect to the control $\mathbf{u}(t)$
+	- &lt;ParamIdent&gt;: Partial derivative of $\mathcal{L}$ with respect to force-related parameters
 - The buffers of all derivatives are allocated, when the FreeDyn Optimization Toolbox is initialized
 - To zero all entries in the buffer, use `.fill(0.0)`
 - If a symbol = 0, then only `return None`
