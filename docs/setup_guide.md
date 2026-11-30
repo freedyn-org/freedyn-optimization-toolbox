@@ -93,8 +93,8 @@ These are the only quantities, which have to be implemented by the user.
     </tr>
 	  <tr>
       <td>$\mathcal{L}_{\mathrm{ForceVar}}$</td>
-      <td><code>self.dLdForceVar</code></td>
-      <td><code>get_lagrangian_dForceVar(self, dataOpt, FreeDyn, Ctrl)</code></td>
+      <td><code>self.dLdFvars</code></td>
+      <td><code>get_lagrangian_dForceVars(self, dataOpt, FreeDyn, Ctrl)</code></td>
     </tr>
 	<tr>
       <td>$\boldsymbol{\phi}$</td>
