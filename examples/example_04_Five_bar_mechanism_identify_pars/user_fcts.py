@@ -4,7 +4,7 @@ import math
 
 class UserFunctions():
     
-    def __init__(self, fds_meas_name, num_q, num_xF, num_pars):
+    def __init__(self, fds_meas_name, num_q, num_xF, num_Fvars):
         
         self.r_P2_init = np.array([0.0, -2.0])
         
@@ -14,7 +14,7 @@ class UserFunctions():
         # Allocate matrices for derivatives of lagrangian: L_q , L_v , L_Fvars
         self.dLdq = np.zeros(num_q)                                            # do not change 
         self.dLdv = np.zeros(num_q)                                            # do not change 
-        self.dLdFvars = np.zeros(num_pars)                                     # do not change
+        self.dLdFvars = np.zeros(num_Fvars)                                    # do not change
         
         # Allocate matrices for derivatives of final constraints: Phi_q , Phi_v
         if num_xF > 0:
