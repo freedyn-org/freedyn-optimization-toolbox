@@ -1,16 +1,19 @@
 ### Required Parameters for the FreeDyn Optimization Toolbox
 
 ```python
+# Load user fcts
+from user_fcts import UserFcts
+
 from optimization_toolbox import OptimTB
 
 # For optimal control problems with fixed final time: OptimCtrl
-Opt_TB = OptimTB.OptimCtrl(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name, num_ctrls, num_ctrl_grid_nodes, final_time, final_state)
+Opt_TB = OptimTB.OptimCtrl(UserFcts, path_FDdll, fds_path, fds_name, fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name, num_ctrls, num_ctrl_grid_nodes, final_time, final_state)
 
 # For optimal control problems with free final time: TimeOptimCtrl
-Opt_TB = OptimTB.TimeOptimCtrl(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name, num_ctrls, num_ctrl_grid_nodes, final_time, final_state)
+Opt_TB = OptimTB.TimeOptimCtrl(UserFcts, path_FDdll, fds_path, fds_name, fds_dForce_dparam_name, fds_meas_name, fds_ctrl_name, num_ctrls, num_ctrl_grid_nodes, final_time, final_state)
 
 # For parameter-identification with fixed final time: ParamIdent
-Opt_TB = OptimTB.ParamIdent(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name, fds_meas_name, final_time, final_state)
+Opt_TB = OptimTB.ParamIdent(UserFcts, path_FDdll, fds_path, fds_name, fds_dForce_dparam_name, fds_meas_name, final_time, final_state)
 ```
 
 <table>
