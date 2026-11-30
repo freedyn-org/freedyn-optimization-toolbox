@@ -4,7 +4,12 @@ import math
 
 class UserFunctions():
     
-    def __init__(self, num_q, num_xF, num_pars):
+    def __init__(self, fds_meas_name, num_q, num_xF, num_pars):
+        
+        self.r_P2_init = np.array([0.0, -2.0])
+        
+        # FreeDyn Measures evaluated in user functions
+        self.fds_meas = fds_meas_name
         
         # Allocate matrices for derivatives of lagrangian: L_q , L_v , L_u
         self.dLdq = np.zeros(num_q)                                            # do not change 
@@ -25,12 +30,10 @@ class UserFunctions():
         
         r_P2 = np.zeros(2)
         
-        for i, meas in enumerate(FreeDyn.name_meas):
+        for i, meas in enumerate(self.fds_meas):
             r_P2[i] = FreeDyn.API.get_measure_value(meas)
-        
-        
-        r_P2_init = np.array([0.0, -2.0])
-        delta = r_P2 - r_P2_init
+
+        delta = r_P2 - self.r_P2_init
         
         return 0.5 * np.dot(delta, delta)
 # -----------------------------------------------------------------------------
@@ -42,17 +45,13 @@ class UserFunctions():
         # If you want to access an element, use self.dLdq[i] = ...
         # If dLdq = 0, then only use "return None"
         
-        r_P2_init = np.array([0.0, -2.0])
-        
         self.dLdq.fill(0.0)
         
-        for i, meas in enumerate(FreeDyn.name_meas):
-            delta_i = FreeDyn.API.get_measure_value(meas) - r_P2_init[i]
+        for i, meas in enumerate(self.fds_meas):
+            delta_i = FreeDyn.API.get_measure_value(meas) - self.r_P2_init[i]
             meas_dq = FreeDyn.API.get_measure_derivative(meas, 'q')
             self.dLdq[:] += delta_i * meas_dq[0]
-        
 
-        
         return None
 # -----------------------------------------------------------------------------
 

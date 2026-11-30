@@ -14,7 +14,6 @@ class FreeDynBuffers():
 # -----------------------------------------------------------------------------
 
     def __init__(self, memory_layout, name_dForce_dparam):
-        
         self.init_dForce_dFDparam(name_dForce_dparam)
         self.init_sys_mat_slots()
         self.init_sys_mat_slots_for_adj_BC(memory_layout)

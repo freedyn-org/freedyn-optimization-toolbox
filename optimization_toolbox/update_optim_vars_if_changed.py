@@ -50,12 +50,12 @@ class UpdateParamIdent():
         """ Check if the solution is already computed for z, otherwise reset and recompute """
 
         # compare of change
-        pars_changed = not np.array_equal(FreeDyn.FD_pars, z)
+        pars_changed = not np.array_equal(OptimTask.FD_pars, z)
 
         # reuse or compute solution, only assign and compute if changed
         if pars_changed:
-            FreeDyn.FD_pars = z.copy()
-            FreeDyn.update_FD_pars(FreeDyn.fds_dForce_dparam_name, FreeDyn.FD_pars)
+            OptimTask.FD_pars = z.copy()
+            FreeDyn.update_FD_pars(OptimTask.FD_pars_name, OptimTask.FD_pars)
             FreeDyn.compute_due_to_change(OptimTask.final_time)
             
 # -----------------------------------------------------------------------------

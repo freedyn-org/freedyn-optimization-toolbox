@@ -5,17 +5,17 @@ from .BDF_core import BDF
 
 class adjGrads_Param():
     
-    def __init__(self, FreeDyn, num_xF):
+    def __init__(self, FreeDyn, num_xF, num_FD_pars):
         
         self.BC_FDOP = CoreBC.create(FreeDyn, num_xF)
         self.BDF = BDF.create(FreeDyn, num_xF)
 
-        self.adjGrad_J_buff = np.zeros((2, FreeDyn.num_FD_pars))
+        self.adjGrad_J_buff = np.zeros((2, num_FD_pars))
         self.adjGrad_J_buff_view0 = self.adjGrad_J_buff[0]
         self.adjGrad_J_buff_view1 = self.adjGrad_J_buff[1]
         
         if num_xF > 0:
-            self.adjGrad_Phi_buff = np.zeros((2, num_xF, FreeDyn.num_FD_pars))
+            self.adjGrad_Phi_buff = np.zeros((2, num_xF, num_FD_pars))
             self.adjGrad_Phi_buff_view0 = self.adjGrad_Phi_buff[0]
             self.adjGrad_Phi_buff_view1 = self.adjGrad_Phi_buff[1]
 # -----------------------------------------------------------------------------        

@@ -8,9 +8,7 @@ from .FreeDyn_optim_buffers import FreeDynBuffers
 class FreeDyn(FreeDynBuffers):
     
     def __init__(self,
-                 path_FDdll, fds_path, fds_name,
-                 fds_ctrl_name, name_fDmeas, fds_dForce_dparam_name,
-                 num_FD_pars):
+                 path_FDdll, fds_path, fds_name, fds_dForce_dparam_name):
         
         # Initialize FreeDyn API
         fd.initialize(path_FDdll)
@@ -39,12 +37,6 @@ class FreeDyn(FreeDynBuffers):
         else:
             self.MBS_modeMAT_sparse = False  
             print("Matrix layout: dense")
-        
-        # FreeDyn data object control splines, measures, force wrt parameter
-        self.fds_ctrl_name = fds_ctrl_name
-        self.name_meas = name_fDmeas
-        self.fds_dForce_dparam_name = fds_dForce_dparam_name
-        self.FD_pars = None
         
         # System matrices and derivatives - Decision: dense or sparse layout
         self.SysMat = FreeDynBuffers.create(self.MBS_modeMAT_sparse, fds_dForce_dparam_name)
@@ -105,7 +97,7 @@ class FreeDyn(FreeDynBuffers):
         
         realT = dataOpt.final_time * Ctrl.grid_tau
         
-        for i, SPL in enumerate(self.fds_ctrl_name):
+        for i, SPL in enumerate(Ctrl.fds_ctrl_name):
             self.API.set_spline(SPL, realT, Ctrl.grid_nodes[:,i])
 # -----------------------------------------------------------------------------              
             
