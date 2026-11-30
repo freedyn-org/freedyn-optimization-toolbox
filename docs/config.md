@@ -1,9 +1,7 @@
 ### Required Parameters for the FreeDyn Optimization Toolbox
 
 ```python
-# Load user fcts
 from user_fcts import UserFcts
-
 from optimization_toolbox import OptimTB
 
 # For optimal control problems with fixed final time: OptimCtrl
