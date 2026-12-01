@@ -81,25 +81,25 @@ class FreeDynBuffersDense(FreeDynBuffers):
         id_M = np.array([101], dtype=c_int)
         M_idx = fd.analysis.create_matrix(id_M, pos_mat, pos_mat, scale_mat)
         self.slot_M = fd.ModelRelatedMatrixBuffer(M_idx, False)
-        self.M = getattr(self.slot_M, 'dense_mat') 
+        self.M = self.slot_M.dense_mat 
         
         # Constraint Jacobian Cq
         id_Cq = np.array([301], dtype=c_int)
         Cq_idx = fd.analysis.create_matrix(id_Cq, pos_mat, pos_mat, scale_mat)
         self.slot_Cq = fd.ModelRelatedMatrixBuffer(Cq_idx, False)
-        self.Cq = getattr(self.slot_Cq, 'dense_mat') 
+        self.Cq = self.slot_Cq.dense_mat 
         
         # CQDT
         id_CqvDq = np.array([302], dtype=c_int)
         CqvDq_idx = fd.analysis.create_matrix(id_CqvDq, pos_mat, pos_mat, scale_mat)
         self.slot_CqvDq = fd.ModelRelatedMatrixBuffer(CqvDq_idx, False)
-        self.CqvDq = getattr(self.slot_CqvDq, 'dense_mat') 
+        self.CqvDq = self.slot_CqvDq.dense_mat
         
         # fv
         id_fv_tr = np.array([129], dtype=c_int)
         fv_tr_idx = fd.analysis.create_matrix(id_fv_tr, pos_mat, pos_mat, scale_mat)
         self.slot_fv_tr = fd.ModelRelatedMatrixBuffer(fv_tr_idx, False)
-        self.fv_tr = getattr(self.slot_fv_tr, 'dense_mat') 
+        self.fv_tr = self.slot_fv_tr.dense_mat
         
         # mat G = fq^T - CqTxlaDq_e^T - CqTxlaDq_i^T - MxqddDq^T
         id_matG = np.array([128, 130, 125, 122], dtype=c_int)
@@ -107,7 +107,7 @@ class FreeDynBuffersDense(FreeDynBuffers):
         scale_matG = np.array([1.0, -1.0, -1.0, -1.0])
         G_idx = fd.analysis.create_matrix(id_matG, pos_matG, pos_matG, scale_matG)
         self.slot_G = fd.ModelRelatedMatrixBuffer(G_idx, False)
-        self.G = getattr(self.slot_G, 'dense_mat')
+        self.G = self.slot_G.dense_mat
 # ----------------------------------------------------------------------------- 
 
     def update_sys_mat_for_BDF(self, API):
@@ -139,13 +139,13 @@ class FreeDynBuffersSparse(FreeDynBuffers):
         id_M = np.array([101], dtype=c_int)
         M_idx = fd.analysis.create_matrix(id_M, pos_mat, pos_mat, scale_mat)
         self.slot_M = fd.ModelRelatedMatrixBuffer(M_idx, True)
-        self.M = getattr(self.slot_M, 'sp_mat') 
+        self.M = self.slot_M.sp_mat
         
         # CQDT
         id_CqvDq = np.array([302], dtype=c_int)
         CqvDq_idx = fd.analysis.create_matrix(id_CqvDq, pos_mat, pos_mat, scale_mat)
         self.slot_CqvDq = fd.ModelRelatedMatrixBuffer(CqvDq_idx, True)
-        self.CqvDq = getattr(self.slot_CqvDq, 'sp_mat') 
+        self.CqvDq = self.slot_CqvDq.sp_mat
 
         # Coeff. matrix of adjoint system
         self.BDF_mat_eta_pos = np.array([0,8])
@@ -174,8 +174,7 @@ class FreeDynBuffersSparse(FreeDynBuffers):
                                   1.0])
         BDF_mat_idx = fd.analysis.create_matrix(id_BDF_mat, row_BDF_mat, col_BDF_mat, BDF_mat_scale)
         self.slot_BDF_mat = fd.ModelRelatedMatrixBuffer(BDF_mat_idx, True)
-        self.BDF_mat = getattr(self.slot_BDF_mat, 'sp_mat')
-        
+        self.BDF_mat = self.slot_BDF_mat.sp_mat        
         self.slot_BDF_mat.create_internal_scaling_values(BDF_mat_scale)
 # -----------------------------------------------------------------------------
 
