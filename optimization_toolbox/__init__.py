@@ -20,14 +20,14 @@ from .update_optim_vars_if_changed import UpdateOCP, UpdateParamIdent, UpdateTOC
 def _setup_optim_ctrl(
     user_fcts,
     path_FDdll: None | str,
-    fds_path: str, 
+    fds_path: str,
     fds_name: str,
     fds_dForce_dparam_name: Sequence[str],
     fds_meas_name: Sequence[str] | None,
     fds_ctrl_name: Sequence[str],
-    num_ctrls: int, 
-    num_ctrl_grid_nodes: int, 
-    final_time: float, 
+    num_ctrls: int,
+    num_ctrl_grid_nodes: int,
+    final_time: float,
     final_state: None | np.ndarray,
     ) -> OptimTB:
 
@@ -53,9 +53,9 @@ def _setup_time_optim_ctrl(
     fds_dForce_dparam_name: Sequence[str],
     fds_meas_name: Sequence[str] | None,
     fds_ctrl_name: Sequence[str],
-    num_ctrls: int, 
-    num_ctrl_grid_nodes: int, 
-    final_time: float, 
+    num_ctrls: int,
+    num_ctrl_grid_nodes: int,
+    final_time: float,
     final_state: None | np.ndarray,
     ) -> OptimTB:
 
@@ -80,7 +80,7 @@ def _setup_param_ident(
     fds_name: str,
     fds_dForce_dparam_name: Sequence[str],
     fds_meas_name: Sequence[str] | None,
-    final_time: float, 
+    final_time: float,
     final_state: None | np.ndarray,
     ) -> OptimTB:
 
