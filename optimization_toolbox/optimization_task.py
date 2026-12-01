@@ -77,7 +77,7 @@ class OptimTask:
         
         num_diff_step_size = 1e-6
         
-        for j in range(0, self.num_opt_vars): 
+        for j in range(self.num_opt_vars): 
             z[j] = z[j] + num_diff_step_size
             deltaJ = self.cost_fct_J(FreeDyn, Ctrl, z)
             grad_J[j] = (1/num_diff_step_size) * (deltaJ - J)
@@ -130,7 +130,7 @@ class OptimTask:
         
         num_diff_step_size = 1e-6
         
-        for j in range(0, self.num_opt_vars): 
+        for j in range(self.num_opt_vars): 
             z[j] = z[j] + num_diff_step_size
             deltaPhi = self.final_constr_eq_Phi(FreeDyn, Ctrl, z)
             grad_Phi[:,j] = (1/num_diff_step_size) * (deltaPhi - Phi)
