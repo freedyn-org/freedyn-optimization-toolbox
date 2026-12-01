@@ -1,156 +1,188 @@
-import numpy as np
-import freedyn as fd
 from pathlib import Path
+
+import freedyn as fd
+import numpy as np
 
 from .freedyn_optim_buffers import FreeDynBuffers
 
 
 class FreeDyn(FreeDynBuffers):
-    
     def __init__(self, path_FDdll, fds_path, fds_name, fds_dForce_dparam_name):
-        
+
         # Initialize FreeDyn API
         fd.initialize(path_FDdll)
 
         # Define path and name of *.fds
         self.fds_path = fds_path
-        self.fds_path_name = str(Path(fds_path) / f'{fds_name}.fds')
-        
+        self.fds_path_name = str(Path(fds_path) / f"{fds_name}.fds")
+
         # Load and Read *.fds
         self.load_and_read_fds(self.fds_path_name)
-        self.fds_set_writing_to_none(self.fds_path_name) # set any file writing of FreeDyn to no
-        
+        self.fds_set_writing_to_none(
+            self.fds_path_name
+        )  # set any file writing of FreeDyn to no
+
         # Create Model
         self.API = fd.Model(self.fds_path_name, status_output="NO")
         info = self.API.get_info()
         self.nDof = info.num_generalized_coordinates
         self.nConstr = info.num_lagrange_multipliers
         self.num_time_steps = 0
-        
+
         # System matrices and derivatives - Decision: dense or sparse layout
         lim_val = 0 * 7
         if self.nDof > lim_val:
             self.MBS_modeMAT_sparse = True
             print("Matrix layout: sparse")
         else:
-            self.MBS_modeMAT_sparse = False  
+            self.MBS_modeMAT_sparse = False
             print("Matrix layout: dense")
-        
-        # System matrices and derivatives - Decision: dense or sparse layout
-        self.SysMat = FreeDynBuffers.create(self.MBS_modeMAT_sparse, fds_dForce_dparam_name)
-# -----------------------------------------------------------------------------        
-        
-    def delete_model(self):
-        
-        self.API.__del__()
-        print('Model deleted')
 
-# =============================================================================
-# Batch of commands
-# =============================================================================        
-        
+        # System matrices and derivatives - Decision: dense or sparse layout
+        self.SysMat = FreeDynBuffers.create(
+            self.MBS_modeMAT_sparse, fds_dForce_dparam_name
+        )
+
+    # -----------------------------------------------------------------------------
+
+    def delete_model(self):
+
+        self.API.__del__()
+        print("Model deleted")
+
+    # =============================================================================
+    # Batch of commands
+    # =============================================================================
+
     def fetch_and_update_states_at_index(self, idx):
         self.API.fetch_states_at_index(idx)
-        self.API.update_state_at_index(idx) # necessary, if measures are used in get_lagrangian()
-# -----------------------------------------------------------------------------
+        self.API.update_state_at_index(
+            idx
+        )  # necessary, if measures are used in get_lagrangian()
+
+    # -----------------------------------------------------------------------------
 
     def update_next_step_adj_grad(self, idx):
         self.fetch_and_update_states_at_index(idx)
         self.update_dForce_dFDparam()
-# -----------------------------------------------------------------------------
+
+    # -----------------------------------------------------------------------------
 
     def compute_due_to_change(self, final_time):
         self.API.reset_for_rerun()
         self.API.compute_initial_conditions()
-        self.API.solve_until(final_time) 
+        self.API.solve_until(final_time)
         self.num_time_steps = self.API.get_num_time_steps()
 
-# =============================================================================
-# Commands concerning FreeDyn optim buffers
-# ============================================================================= 
+    # =============================================================================
+    # Commands concerning FreeDyn optim buffers
+    # =============================================================================
 
     def update_dForce_dFDparam(self):
         self.SysMat.update_dForce_dFDparam()
-        
+
     def update_sys_mat_for_BDF(self):
         self.SysMat.update_sys_mat_for_BDF(self.API)
-    
+
     def update_sys_mat_for_consistent_BC_J(self):
         self.SysMat.update_sys_mat_for_consistent_BC_J(self.API)
 
     def update_sys_mat_for_consistent_BC_Phi(self):
         self.SysMat.update_sys_mat_for_consistent_BC_Phi(self.API)
 
-# =============================================================================
-# Commands concerning FD pars 
-# =============================================================================
-    
+    # =============================================================================
+    # Commands concerning FD pars
+    # =============================================================================
+
     def update_FD_pars(self, param_names, values):
-        
-        for name, val in zip(param_names, values): #, strict=True
+
+        for name, val in zip(param_names, values):  # , strict=True
             self.API.set_parameter(name, val)
- 
-# =============================================================================
-# Commands concerning splines
-# =============================================================================
-    
+
+    # =============================================================================
+    # Commands concerning splines
+    # =============================================================================
+
     def update_ctrl_spline(self, OptimTask, Ctrl):
-        
+
         realT = OptimTask.final_time * Ctrl.grid_tau
-        
+
         for i, SPL in enumerate(OptimTask.FD_ctrl_name):
-            self.API.set_spline(SPL, realT, OptimTask.FD_ctrl_grid_nodes[:,i])
-# -----------------------------------------------------------------------------              
-            
+            self.API.set_spline(SPL, realT, OptimTask.FD_ctrl_grid_nodes[:, i])
+
+    # -----------------------------------------------------------------------------
+
     def write_ctrl_dataSPL(self, OptimTask, Ctrl):
-        
+
         realT = OptimTask.final_time * Ctrl.grid_tau
         data = np.column_stack((realT, OptimTask.FD_ctrl_grid_nodes))
-        np.savetxt(f'{self.fds_path}\\dataSPL.txt', data, fmt='%.10f')   
+        np.savetxt(f"{self.fds_path}\\dataSPL.txt", data, fmt="%.10f")
 
-# =============================================================================
-# Commands concerning file.fds
-# =============================================================================
-   
+    # =============================================================================
+    # Commands concerning file.fds
+    # =============================================================================
+
     def load_and_read_fds(self, fds):
-        
-        keys = {"isExactOutputTimeEnforced",
-                "WriteConstraintForceResultFile",
-                "WriteForceResultFile",
-                "WriteVelocityResultFile",
-                "WriteStateResultFile",
-                "WriteAccelerationResultFile",
-                "WriteExtConstraintLagrangeResultFile",
-                "WriteMeasureResultFile"}
+
+        keys = {
+            "isExactOutputTimeEnforced",
+            "WriteConstraintForceResultFile",
+            "WriteForceResultFile",
+            "WriteVelocityResultFile",
+            "WriteStateResultFile",
+            "WriteAccelerationResultFile",
+            "WriteExtConstraintLagrangeResultFile",
+            "WriteMeasureResultFile",
+        }
         self.fds_idxLine = dict.fromkeys(keys, None)
-        
+
         # Open fds file and store data
-        with open(fds, 'r') as inp:
-           self.fds_data = inp.readlines()      
-        
+        with open(fds, "r") as inp:
+            self.fds_data = inp.readlines()
+
         # Get idex of lines
         for i, line in enumerate(self.fds_data):
             for key in keys:
                 if line.lstrip().startswith(key):
                     self.fds_idxLine[key] = i
-# -----------------------------------------------------------------------------    
+
+    # -----------------------------------------------------------------------------
 
     def write_fds(self, fds):
-        
-        with open(fds, 'w') as target:
-           target.writelines(self.fds_data)           
-# ---------------------------------------------------------------------------- 
+
+        with open(fds, "w") as target:
+            target.writelines(self.fds_data)
+
+    # ----------------------------------------------------------------------------
 
     def fds_set_writing_to_none(self, fds):
-        
-        self.fds_data[self.fds_idxLine["isExactOutputTimeEnforced"]] = "	isExactOutputTimeEnforced = yes\n"
-        self.fds_data[self.fds_idxLine["WriteConstraintForceResultFile"]] = "	WriteConstraintForceResultFile = no\n"
-        self.fds_data[self.fds_idxLine["WriteForceResultFile"]] = "	WriteForceResultFile = no\n"
-        self.fds_data[self.fds_idxLine["WriteVelocityResultFile"]] = "	WriteVelocityResultFile = no\n"
-        self.fds_data[self.fds_idxLine["WriteStateResultFile"]] = "	WriteStateResultFile = no\n"
-        self.fds_data[self.fds_idxLine["WriteAccelerationResultFile"]] = "	WriteAccelerationResultFile = no\n"
-        self.fds_data[self.fds_idxLine["WriteExtConstraintLagrangeResultFile"]] = "	WriteExtConstraintLagrangeResultFile = no\n"
-        self.fds_data[self.fds_idxLine["WriteMeasureResultFile"]] = "	WriteMeasureResultFile = no\n"
-        
+
+        self.fds_data[self.fds_idxLine["isExactOutputTimeEnforced"]] = (
+            "	isExactOutputTimeEnforced = yes\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteConstraintForceResultFile"]] = (
+            "	WriteConstraintForceResultFile = no\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteForceResultFile"]] = (
+            "	WriteForceResultFile = no\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteVelocityResultFile"]] = (
+            "	WriteVelocityResultFile = no\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteStateResultFile"]] = (
+            "	WriteStateResultFile = no\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteAccelerationResultFile"]] = (
+            "	WriteAccelerationResultFile = no\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteExtConstraintLagrangeResultFile"]] = (
+            "	WriteExtConstraintLagrangeResultFile = no\n"
+        )
+        self.fds_data[self.fds_idxLine["WriteMeasureResultFile"]] = (
+            "	WriteMeasureResultFile = no\n"
+        )
+
         self.write_fds(fds)
+
+
 # -----------------------------------------------------------------------------

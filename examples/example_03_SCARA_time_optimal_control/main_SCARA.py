@@ -72,7 +72,7 @@ uLimit = np.array([4,2])        # control limit
 lb = np.array(0.01)
 ub = np.array(np.inf) 
 
-for loop_Limit in range(0, num_ctrls):
+for loop_Limit in range(num_ctrls):
     lb = np.append(lb, -uLimit[loop_Limit]*np.ones(num_ctrl_grid_nodes))
     ub = np.append(ub, uLimit[loop_Limit]*np.ones(num_ctrl_grid_nodes))
 #
