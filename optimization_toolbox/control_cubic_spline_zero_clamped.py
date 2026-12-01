@@ -151,7 +151,7 @@ class Control:
         self.update_interp_vec_c(time_point)
         matC = np.zeros([self.num_ctrls, self.num_ctrls*self.num_grid_nodes])
         
-        for i in range(0, self.num_ctrls):
+        for i in range(self.num_ctrls):
              matC[i,i*self.num_grid_nodes:(i+1)*self.num_grid_nodes] = self.buff_vec_c
           
         return matC
