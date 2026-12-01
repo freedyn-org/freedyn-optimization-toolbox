@@ -107,7 +107,7 @@ pip install freedyn
 → [`How to Create Your Own Optimization Task`](docs/setup_guide.md)
 
 ## Requirements
-- Python 3.8+ (Recommendation: Python 3.13)
+- Python 3.10+ (Recommendation: Python 3.13)
 - numpy, scipy
 - matplotlib (optional: for plotting results)
 - freedyn 1.3.0
