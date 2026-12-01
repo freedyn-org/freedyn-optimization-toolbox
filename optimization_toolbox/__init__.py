@@ -5,7 +5,7 @@ import numpy as np
 
 from .toolbox import OptimTB
 from .freedyn_management import FreeDyn
-from .control_cubSPL_zeroClamped import Control
+from .ctrl_cubic_spline_zero_clamped.py import Control
 from .optimization_task import OptimTask
 from .update_optim_vars_if_changed import UpdateOCP, UpdateTOCP, UpdateParamIdent
 from .adjGrad_wrt_u_FDOP import adjGrads_OCP
