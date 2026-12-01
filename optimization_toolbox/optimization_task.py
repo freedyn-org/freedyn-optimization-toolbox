@@ -1,5 +1,6 @@
 import numpy as np
 
+
 class OptimTask:
     
     def __init__(self, UpdateOptimVars, UserFunctions, AdjGrad,

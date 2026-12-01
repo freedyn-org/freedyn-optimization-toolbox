@@ -3,6 +3,7 @@ from scipy.sparse.linalg import factorized
 
 from .bdf_routine_core import BDF
 
+
 class SparseBDF(BDF):
     
     def init_memory_layout_dependent(self, FreeDyn, num_xF):

@@ -1,5 +1,6 @@
 import numpy as np     
 
+
 class UpdateOCP:
     
     def compute_or_reuse(self, OptimTask, FreeDyn, Ctrl, z):

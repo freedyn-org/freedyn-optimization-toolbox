@@ -2,6 +2,7 @@ import numpy as np
 
 from .bdf_routine_core import BDF
 
+
 class DenseBDF(BDF):
     
     def init_memory_layout_dependent(self, FreeDyn, num_xF):

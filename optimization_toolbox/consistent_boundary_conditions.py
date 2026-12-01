@@ -1,6 +1,7 @@
 import numpy as np
 from scipy.sparse.linalg import spsolve
 
+
 class CoreBC:
     
     @classmethod

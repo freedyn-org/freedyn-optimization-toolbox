@@ -1,6 +1,8 @@
-import numpy as np
 from ctypes import c_int
+
 import freedyn as fd
+import numpy as np
+
 
 class FreeDynBuffers:
     

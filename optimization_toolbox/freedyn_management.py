@@ -1,6 +1,7 @@
+from pathlib import Path
+
 import numpy as np
 import freedyn as fd
-from pathlib import Path
 
 from .freedyn_optim_buffers import FreeDynBuffers
 

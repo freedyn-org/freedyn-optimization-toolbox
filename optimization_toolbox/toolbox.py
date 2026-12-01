@@ -11,22 +11,23 @@ class OptimTB:
 
     def new_opt_vars(self, z):
         
-        """ Check if solution is already computed for z, 
-            otherwise reset + recompute """
+        """ Check if solution is already computed for z, otherwise reset + recompute """
+
         return self.OptimTask.UpdateOptimVars.compute_or_reuse(self.OptimTask, self.FreeDyn, self.Ctrl, z)
 # -----------------------------------------------------------------------------        
 
     def cost_fct_J(self, z):
         
-        """ Cost functional J of the optimization problem
-            J = \int_{t_0}^{t_f} L dt """        
+        """ Cost functional J of the optimization problem 
+	    J = \int_{t_0}^{t_f} L dt
+	"""
+        
         return self.OptimTask.cost_fct_J(self.FreeDyn, self.Ctrl, z)
 # -----------------------------------------------------------------------------
     
     def final_constr_eq_Phi(self, z):
         
-        """ Final constraints Phi of the optimization problem
-        Phi (t_f) = 0 """        
+        """ Final constraints Phi of the optimization problem Phi (t_f) = 0 """        
         return self.OptimTask.final_constr_eq_Phi(self.FreeDyn, self.Ctrl, z)
 # -----------------------------------------------------------------------------
 

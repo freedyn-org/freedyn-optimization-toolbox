@@ -2,7 +2,6 @@ from __future__ import annotations
 from typing import Sequence, Union
 import numpy as np
 
-
 from .toolbox import OptimTB
 from .freedyn_management import FreeDyn
 from .ctrl_cubic_spline_zero_clamped.py import Control

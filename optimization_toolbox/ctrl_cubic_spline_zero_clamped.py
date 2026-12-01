@@ -1,5 +1,6 @@
 import numpy as np
 
+
 class Control:
     
     def __init__(self, num_ctrls, num_grid_nodes):
