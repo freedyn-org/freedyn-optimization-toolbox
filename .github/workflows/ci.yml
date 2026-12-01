@@ -36,11 +36,11 @@ jobs:
 
       - name: Lint (ruff check)
         id: lint
-        run: ruff check --line-length=80 --output-format=github optimization_toolbox/
+        run: ruff check --output-format=github optimization_toolbox/
 
       - name: Format check (ruff format)
         id: format
-        run: ruff format --check  --line-length=80 --output-format=github optimization_toolbox/
+        run: ruff format --check --output-format=github optimization_toolbox/
 
       - name: Syntax check
         id: syntax
