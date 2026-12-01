@@ -109,10 +109,10 @@ for i in range(0, len(res.x)):
 #
 """ Get data for plots """
 t = np.zeros(TB.FreeDyn.num_time_steps)                    # physical time t
-rx_P2 =  np.zeros(TB.FreeDyn.num_time_steps)           # 
-ry_P2 =  np.zeros(TB.FreeDyn.num_time_steps)            # 
-vx_P2 =  np.zeros(TB.FreeDyn.num_time_steps)            # 
-vy_P2 =  np.zeros(TB.FreeDyn.num_time_steps)            # 
+rx_P2 =  np.zeros(TB.FreeDyn.num_time_steps)               # x-coordinate P2
+ry_P2 =  np.zeros(TB.FreeDyn.num_time_steps)               # y-coordinate P2
+vx_P2 =  np.zeros(TB.FreeDyn.num_time_steps)               # x-velocity P2
+vy_P2 =  np.zeros(TB.FreeDyn.num_time_steps)               # y-velocity P2
 
 for i in range(TB.FreeDyn.num_time_steps-1, -1, -1): 
    TB.FreeDyn.fetch_and_update_states_at_index(i)
