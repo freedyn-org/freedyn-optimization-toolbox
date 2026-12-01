@@ -102,7 +102,7 @@ res = sp.optimize.minimize(method      = 'SLSQP',                              #
 """ Update optimization variables in class and rerun simulation """
 TB.new_opt_vars(res.x)
 
-for i in range(0, len(res.x)):
+for i in range(len(res.x)):
     print(f'{fds_dForce_dparam_name[i]} = {res.x[i]}')
 #
 # -----------------------------------------------------------------------------
