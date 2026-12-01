@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.sparse.linalg import factorized
 
-from .BDF_core import BDF
+from .bdf_routine_core import BDF
 
 class SparseBDF(BDF):
     
