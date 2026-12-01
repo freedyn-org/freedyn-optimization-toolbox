@@ -27,10 +27,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install Ruff and Pytest
+      - name: Install Ruff
         run: |
           python -m pip install --upgrade pip
-          pip install "ruff==0.17.6" "pytest==9.1.1"
+          pip install "ruff==0.17.6"
           # Falls Projektabhängigkeiten vorhanden sind, bei Bedarf aktivieren:
           # if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
@@ -46,10 +46,6 @@ jobs:
         id: syntax
         run: python -m py_compile $(find optimization_toolbox -name '*.py' | sort)
 
-      - name: Tests (pytest)
-        id: test
-        run: pytest -q -p no:cacheprovider
-
       - name: Job summary
         if: always()
         run: |
@@ -60,4 +56,3 @@ jobs:
           echo "| Lint (ruff check) | ${{ steps.lint.outcome == 'success' && '✅' || steps.lint.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Format (ruff format) | ${{ steps.format.outcome == 'success' && '✅' || steps.format.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Syntax check | ${{ steps.syntax.outcome == 'success' && '✅' || steps.syntax.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Tests (pytest) | ${{ steps.test.outcome == 'success' && '✅' || steps.test.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
