@@ -34,7 +34,9 @@ class OptimTask:
     def cost_fct_J(self, FreeDyn, Ctrl, z):
         
         """ Cost functional J of the optimization problem
-            J = \int_{t_0}^{t_f} L dt """
+            J = int_{t_0}^{t_f} L dt
+	"""
+
         self.UpdateOptimVars.compute_or_reuse(self, FreeDyn, Ctrl, z)
         
         """ Numerical integration by the trapezoidal rule: use t_i , t_i+1 """

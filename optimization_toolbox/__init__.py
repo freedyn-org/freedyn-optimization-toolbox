@@ -1,15 +1,17 @@
 from __future__ import annotations
-from typing import Sequence, Union
+
+from collections.abc import Sequence
+
 import numpy as np
 
-from .toolbox import OptimTB
-from .freedyn_management import FreeDyn
-from .ctrl_cubic_spline_zero_clamped.py import Control
-from .optimization_task import OptimTask
-from .update_optim_vars_if_changed import UpdateOCP, UpdateTOCP, UpdateParamIdent
+from .adj_grad_wrt_freedyn_param import adjGrads_Param
 from .adj_grad_wrt_u_grid_nodes import adjGrads_OCP
 from .adj_grad_wrt_u_grid_nodes_and_final_time import adjGrads_TOCP
-from .adj_grad_wrt_freedyn_param import adjGrads_Param
+from .ctrl_cubic_spline_zero_clamped import Control
+from .freedyn_management import FreeDyn
+from .optimization_task import OptimTask
+from .toolbox import OptimTB
+from .update_optim_vars_if_changed import UpdateOCP, UpdateTOCP, UpdateParamIdent
 
 # =============================================================================
 # Optimal control problem with fixed final time
@@ -24,7 +26,7 @@ def _setup_optim_ctrl(user_fcts,
                       num_ctrls: int, 
                       num_ctrl_grid_nodes: int, 
                       final_time: float, 
-                      final_state: Union[np.ndarray, None]) -> OptimTB:
+                      final_state: None | np.ndarray) -> OptimTB:
     
     num_optVars = num_ctrls * num_ctrl_grid_nodes
     num_xF = 0 if final_state is None else len(final_state)
@@ -50,7 +52,7 @@ def _setup_time_optim_ctrl(user_fcts,
                            num_ctrls: int, 
                            num_ctrl_grid_nodes: int, 
                            final_time: float, 
-                           final_state: Union[np.ndarray, None]) -> OptimTB:
+                           final_state: None | np.ndarray) -> OptimTB:
     
     num_optVars = 1 + num_ctrls * num_ctrl_grid_nodes
     num_xF = 0 if final_state is None else len(final_state)
@@ -73,7 +75,7 @@ def _setup_param_ident(user_fcts,
                        fds_dForce_dparam_name: Sequence[str],
                        fds_meas_name: Sequence[str] | None,
                        final_time: float, 
-                       final_state: Union[np.ndarray, None]) -> OptimTB:
+                       final_state: None | np.ndarray) -> OptimTB:
     
     num_optVars = len(fds_dForce_dparam_name)
     num_xF = 0 if final_state is None else len(final_state)

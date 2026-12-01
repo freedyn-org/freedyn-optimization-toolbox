@@ -18,8 +18,8 @@ class OptimTB:
 
     def cost_fct_J(self, z):
         
-        """ Cost functional J of the optimization problem 
-	    J = \int_{t_0}^{t_f} L dt
+        """ Cost functional J of the optimization problem
+	    J = int_{t_0}^{t_f} L dt
 	"""
         
         return self.OptimTask.cost_fct_J(self.FreeDyn, self.Ctrl, z)
