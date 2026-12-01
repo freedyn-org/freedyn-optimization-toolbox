@@ -13,6 +13,7 @@ from .optimization_task import OptimTask
 from .toolbox import OptimTB
 from .update_optim_vars_if_changed import UpdateOCP, UpdateTOCP, UpdateParamIdent
 
+
 # =============================================================================
 # Optimal control problem with fixed final time
 # =============================================================================
