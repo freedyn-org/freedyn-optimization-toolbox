@@ -5,10 +5,10 @@ class BDF:
     @classmethod
     def create(cls, FreeDyn, num_xF):
         if FreeDyn.MBS_modeMAT_sparse:
-            from .BDF_sparse_physical_time import SparseBDF
+            from .bdf_routine_sparse_physical_time import SparseBDF
             return SparseBDF(FreeDyn, num_xF)
         else:
-            from .BDF_dense_physical_time import DenseBDF
+            from .bdf_routine_dense_physical_time import DenseBDF
             return DenseBDF(FreeDyn, num_xF)
     
     def __init__(self, FreeDyn, num_xF):
