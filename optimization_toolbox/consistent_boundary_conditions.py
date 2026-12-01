@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.sparse.linalg import spsolve
 
-class CoreBC():
+class CoreBC:
     
     @classmethod
     def create(cls, FreeDyn, num_xF):

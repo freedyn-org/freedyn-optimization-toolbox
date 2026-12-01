@@ -2,7 +2,7 @@ import numpy as np
 from ctypes import c_int
 import freedyn as fd
 
-class FreeDynBuffers():
+class FreeDynBuffers:
     
     @classmethod
     def create(cls, memory_layout, name_dForce_dparam):

@@ -2,7 +2,7 @@ import numpy as np
 import math
 
 
-class UserFcts():
+class UserFcts:
     
     def __init__(self, fds_meas_name, num_q, num_xF, num_Fvars):
         

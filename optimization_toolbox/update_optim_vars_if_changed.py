@@ -1,6 +1,6 @@
 import numpy as np     
 
-class UpdateOCP():
+class UpdateOCP:
     
     def compute_or_reuse(self, OptimTask, FreeDyn, Ctrl, z):
         
@@ -20,7 +20,7 @@ class UpdateOCP():
             
 # -----------------------------------------------------------------------------
     
-class UpdateTOCP():
+class UpdateTOCP:
     
     def compute_or_reuse(self, OptimTask, FreeDyn, Ctrl, z):
         
@@ -43,7 +43,7 @@ class UpdateTOCP():
     
 # -----------------------------------------------------------------------------
 
-class UpdateParamIdent():
+class UpdateParamIdent:
     
     def compute_or_reuse(self, OptimTask, FreeDyn, Ctrl, z):
         

@@ -3,7 +3,7 @@ import numpy as np
 from .consistent_boundary_conditions import CoreBC
 from .BDF_core import BDF
 
-class adjGrads_OCP():
+class adjGrads_OCP:
     
     def __init__(self, FreeDyn, num_ctrls, num_grid_nodes, num_xF):
         

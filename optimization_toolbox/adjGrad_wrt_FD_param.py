@@ -3,7 +3,7 @@ import numpy as np
 from .consistent_boundary_conditions import CoreBC
 from .BDF_core import BDF
 
-class adjGrads_Param():
+class adjGrads_Param:
     
     def __init__(self, FreeDyn, num_xF, num_FD_pars):
         

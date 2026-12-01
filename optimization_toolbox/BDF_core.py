@@ -1,6 +1,6 @@
 import numpy as np 
 
-class BDF():
+class BDF:
     
     @classmethod
     def create(cls, FreeDyn, num_xF):
