@@ -37,10 +37,19 @@ def _setup_optim_ctrl(
     ctrl = Control(num_ctrls, num_ctrl_grid_nodes)
     userFcts = user_fcts(fds_meas_name, freedyn.nDof, num_xF, num_ctrls)
     adjGrads = adjGrads_OCP(freedyn, num_ctrls, num_ctrl_grid_nodes, num_xF)
-    optim_task = OptimTask(UpdateOCP, userFcts, adjGrads,
-        num_optVars, num_xF, final_time, final_state,
-        None, fds_ctrl_name)
+    optim_task = OptimTask(
+        UpdateOCP,
+        userFcts,
+        adjGrads,
+        num_optVars,
+        num_xF,
+        final_time,
+        final_state,
+        None,
+        fds_ctrl_name,
+    )
     return OptimTB(freedyn, ctrl, optim_task)
+
 
 # =============================================================================
 # Optimal control problem with free final time
@@ -65,10 +74,19 @@ def _setup_time_optim_ctrl(
     ctrl = Control(num_ctrls, num_ctrl_grid_nodes)
     userFcts = user_fcts(fds_meas_name, freedyn.nDof, num_xF, num_ctrls)
     adjGrads = adjGrads_TOCP(freedyn, num_ctrls, num_ctrl_grid_nodes, num_xF)
-    optim_task = OptimTask(UpdateTOCP, userFcts, adjGrads, 
-        num_optVars, num_xF, None, final_state, 
-        None, fds_ctrl_name)
+    optim_task = OptimTask(
+        UpdateTOCP,
+        userFcts,
+        adjGrads,
+        num_optVars,
+        num_xF,
+        None,
+        final_state,
+        None,
+        fds_ctrl_name,
+    )
     return OptimTB(freedyn, ctrl, optim_task)
+
 
 # =============================================================================
 # Parameter Identification with fixed final time
@@ -89,10 +107,19 @@ def _setup_param_ident(
     freedyn = FreeDyn(path_FDdll, fds_path, fds_name, fds_dForce_dparam_name)
     userFcts = user_fcts(fds_meas_name, freedyn.nDof, num_xF, num_optVars)
     adjGrads = adjGrads_Param(freedyn, num_xF, num_optVars)
-    optim_task = OptimTask(UpdateParamIdent, userFcts, adjGrads,
-        num_optVars, num_xF, final_time, final_state,
-        fds_dForce_dparam_name, None)
+    optim_task = OptimTask(
+        UpdateParamIdent,
+        userFcts,
+        adjGrads,
+        num_optVars,
+        num_xF,
+        final_time,
+        final_state,
+        fds_dForce_dparam_name,
+        None,
+    )
     return OptimTB(freedyn, None, optim_task)
+
 
 # =============================================================================
 # Attach tasks to OptimTB
