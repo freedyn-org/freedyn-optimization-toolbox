@@ -8,9 +8,9 @@ from .freedyn_management import FreeDyn
 from .ctrl_cubic_spline_zero_clamped.py import Control
 from .optimization_task import OptimTask
 from .update_optim_vars_if_changed import UpdateOCP, UpdateTOCP, UpdateParamIdent
-from .adjGrad_wrt_u_FDOP import adjGrads_OCP
-from .adjGrad_wrt_u_and_tF_FDOP import adjGrads_TOCP
-from .adjGrad_wrt_FD_param import adjGrads_Param
+from .adj_grad_wrt_u_grid_nodes import adjGrads_OCP
+from .adj_grad_wrt_u_grid_nodes_and_final_time import adjGrads_TOCP
+from .adj_grad_wrt_freedyn_param import adjGrads_Param
 
 # =============================================================================
 # Optimal control problem with fixed final time
