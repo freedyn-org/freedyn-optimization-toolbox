@@ -2,7 +2,7 @@ import numpy as np
 import freedyn as fd
 from pathlib import Path
 
-from .FreeDyn_optim_buffers import FreeDynBuffers
+from .freedyn_optim_buffers import FreeDynBuffers
 
 
 class FreeDyn(FreeDynBuffers):
