@@ -7,8 +7,7 @@ from .FreeDyn_optim_buffers import FreeDynBuffers
 
 class FreeDyn(FreeDynBuffers):
     
-    def __init__(self,
-                 path_FDdll, fds_path, fds_name, fds_dForce_dparam_name):
+    def __init__(self, path_FDdll, fds_path, fds_name, fds_dForce_dparam_name):
         
         # Initialize FreeDyn API
         fd.initialize(path_FDdll)
@@ -16,7 +15,6 @@ class FreeDyn(FreeDynBuffers):
         # Define path and name of *.fds
         self.fds_path = fds_path
         self.fds_path_name = str(Path(fds_path) / f'{fds_name}.fds')
-       
         
         # Load and Read *.fds
         self.load_and_read_fds(self.fds_path_name)
@@ -30,7 +28,7 @@ class FreeDyn(FreeDynBuffers):
         self.num_time_steps = 0
         
         # System matrices and derivatives - Decision: dense or sparse layout
-        lim_val = 5 * 7
+        lim_val = 0 * 7
         if self.nDof > lim_val:
             self.MBS_modeMAT_sparse = True
             print("Matrix layout: sparse")
@@ -40,8 +38,6 @@ class FreeDyn(FreeDynBuffers):
         
         # System matrices and derivatives - Decision: dense or sparse layout
         self.SysMat = FreeDynBuffers.create(self.MBS_modeMAT_sparse, fds_dForce_dparam_name)
-        
-        # print('class FreeDyn initialized')
 # -----------------------------------------------------------------------------        
         
     def delete_model(self):
@@ -56,6 +52,11 @@ class FreeDyn(FreeDynBuffers):
     def fetch_and_update_states_at_index(self, idx):
         self.API.fetch_states_at_index(idx)
         self.API.update_state_at_index(idx) # necessary, if measures are used in get_lagrangian()
+# -----------------------------------------------------------------------------
+
+    def update_next_step_adj_grad(self, idx):
+        self.fetch_and_update_states_at_index(idx)
+        self.update_dForce_dFDparam()
 # -----------------------------------------------------------------------------
 
     def compute_due_to_change(self, final_time):
@@ -93,18 +94,18 @@ class FreeDyn(FreeDynBuffers):
 # Commands concerning splines
 # =============================================================================
     
-    def update_ctrl_spline(self, dataOpt, Ctrl):
+    def update_ctrl_spline(self, OptimTask, Ctrl):
         
-        realT = dataOpt.final_time * Ctrl.grid_tau
+        realT = OptimTask.final_time * Ctrl.grid_tau
         
-        for i, SPL in enumerate(Ctrl.fds_ctrl_name):
-            self.API.set_spline(SPL, realT, Ctrl.grid_nodes[:,i])
+        for i, SPL in enumerate(OptimTask.FD_ctrl_name):
+            self.API.set_spline(SPL, realT, OptimTask.FD_ctrl_grid_nodes[:,i])
 # -----------------------------------------------------------------------------              
             
-    def write_ctrl_dataSPL(self, dataOpt, Ctrl):
+    def write_ctrl_dataSPL(self, OptimTask, Ctrl):
         
-        realT = dataOpt.final_time * Ctrl.grid_tau
-        data = np.column_stack((realT, Ctrl.grid_nodes))
+        realT = OptimTask.final_time * Ctrl.grid_tau
+        data = np.column_stack((realT, OptimTask.FD_ctrl_grid_nodes))
         np.savetxt(f'{self.fds_path}\\dataSPL.txt', data, fmt='%.10f')   
 
 # =============================================================================
@@ -152,23 +153,4 @@ class FreeDyn(FreeDynBuffers):
         self.fds_data[self.fds_idxLine["WriteMeasureResultFile"]] = "	WriteMeasureResultFile = no\n"
         
         self.write_fds(fds)
-# -----------------------------------------------------------------------------              
-
-    # def overwrite_param_val_fds(self):
-        
-    #     # Open fds file and store data
-    #     with open(self.fds_path_name, 'r') as inp:
-    #        self.fds_data = inp.readlines()      
-        
-    #     tempVar = 0
-        
-    #     # Get idex of lines
-    #     for i, line in enumerate(self.fds_data):
-    #         if line.lstrip().startswith("InitialValue"):
-    #             self.fds_data[i] = f"	InitialValue = {self.opt_pars[tempVar]}\n"
-    #             tempVar = tempVar + 1
-    #             if tempVar == 2:
-    #                 break
-                    
-    #     self.write_fds(self.fds_path_name)
-# ----------------------------------------------------------------------------- 
+# -----------------------------------------------------------------------------

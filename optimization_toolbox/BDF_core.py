@@ -16,20 +16,21 @@ class BDF():
         # Create buffers for fast access
         self.init_buff_indices()
         self.allocate_buffs_BDF(FreeDyn, num_xF)       
-# -----------------------------------------------------------------------------
+
+# =============================================================================
+# Allocate buffers - ring buffer max size = 2
+# =============================================================================
         
     def init_buff_indices(self):
         self.buff_idx1 = 0
         self.buff_idx2 = 1 - self.buff_idx1
+# -----------------------------------------------------------------------------  
         
     def shift_buff_indices(self):
         self.buff_idx1 = self.buff_idx2
         self.buff_idx2 = 1 - self.buff_idx1
-            
-# =============================================================================
-# Allocate Buffers
-# =============================================================================
-    
+# -----------------------------------------------------------------------------              
+ 
     def allocate_buffs_BDF(self, FreeDyn, num_xF):
         
         # Run memory layout dependent setup (add. buffers, coeff. matrix of adjoint system)
@@ -44,8 +45,8 @@ class BDF():
             self.buff_adjW_Phi = np.zeros((2, FreeDyn.nDof, num_xF))
             self.buff_M_x_AdjP_Phi = np.zeros((2, FreeDyn.nDof, num_xF))
         
-        # Buffers of time diffs for etas        
-        self.BDF_diff_tau = np.zeros(2)
+        # Buffer of time diffs for eta       
+        self.prev_time_diff = 0.0
         
         # Buffers of eta BDF order 1
         self.BDF1_eta0 = 0.0
@@ -64,6 +65,7 @@ class BDF():
         self.init_buff_indices()
         self.adjP_J[:] = init_adjP
         self.buff_adjW_J[:] = init_adjW
+# -----------------------------------------------------------------------------  
 
     def set_adj_BC_Phi(self, init_adjP, init_adjW):
         self.init_buff_indices()
@@ -74,20 +76,19 @@ class BDF():
 # BDF Routine: Int. order 1
 # =============================================================================
     
-    def order1_coeffs_eta(self, deltaT):
-        
-        self.BDF_diff_tau[self.buff_idx1] = deltaT
-        
-        self.BDF1_eta0 = 1 / deltaT
-        self.BDF1_eta1 = -self.BDF1_eta0
+    def order1_coeffs_eta(self, diff_01):
+        self.prev_time_diff = diff_01                                           # s_{n} - s_{n-1}
+        self.BDF1_eta0 = 1 / diff_01                                            # eta_0
+        self.BDF1_eta1 = -self.BDF1_eta0                                        # eta_1
 # -----------------------------------------------------------------------------        
         
-    def BDForder1_singleStep_J(self, UserFcts, FreeDyn, deltaT):
+    def order1_single_step_J(self, UserFcts, FreeDyn, deltaT):
         self.shared_pre_steps_J(UserFcts, FreeDyn)                              # memory independent
         self.order1_coeffs_eta(deltaT)
         self.order1_post_steps_J(UserFcts, FreeDyn)                             # memory dependent
+# -----------------------------------------------------------------------------  
 
-    def BDForder1_singleStep_Phi(self, FreeDyn, deltaT):
+    def order1_single_step_Phi(self, FreeDyn, deltaT):
         self.shared_pre_steps_Phi(FreeDyn)                                      # memory independent
         self.order1_coeffs_eta(deltaT)
         self.order1_post_steps_Phi(FreeDyn)                                     # memory dependent
@@ -97,9 +98,8 @@ class BDF():
 # =============================================================================
 
     def order2_coeffs_eta(self, diff_01):
-        
-        self.BDF_diff_tau[self.buff_idx1] = diff_01                             # s_{n} - s_{n-1}
-        diff_12 = self.BDF_diff_tau[self.buff_idx2]                             # s_{n-1} - s_{n-2}
+        diff_12 = self.prev_time_diff                                           # s_{n-1} - s_{n-2}
+        self.prev_time_diff = diff_01                                           # s_{n} - s_{n-1}
         diff_02 = diff_01 + diff_12                                             # s_{n} - s_{n-2}
 
         self.BDF2_eta0 = (diff_01 + diff_02) / (diff_01 * diff_02)              # eta_0
@@ -107,12 +107,13 @@ class BDF():
         self.BDF2_eta2 = diff_01 / (diff_02 * diff_12)                          # eta_2 
 # -----------------------------------------------------------------------------        
         
-    def BDForder2_singleStep_J(self, UserFcts, FreeDyn, deltaT):
+    def order2_single_step_J(self, UserFcts, FreeDyn, deltaT):
         self.shared_pre_steps_J(UserFcts, FreeDyn)                              # memory independent
         self.order2_coeffs_eta(deltaT)
         self.order2_post_steps_J(UserFcts, FreeDyn)                             # memory dependent
+# -----------------------------------------------------------------------------  
 
-    def BDForder2_singleStep_Phi(self, FreeDyn, deltaT):
+    def order2_single_step_Phi(self, FreeDyn, deltaT):
         self.shared_pre_steps_Phi(FreeDyn)                                      # memory independent
         self.order2_coeffs_eta(deltaT)
         self.order2_post_steps_Phi(FreeDyn)                                     # memory dependent

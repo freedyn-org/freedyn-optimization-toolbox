@@ -116,8 +116,8 @@ for i in range(TB.FreeDyn.num_time_steps-1, -1, -1):
     TB.FreeDyn.fetch_and_update_states_at_index(i)
     t[i] = TB.FreeDyn.API.t
     tau[i] = t[i]/TB.OptimTask.final_time
-    uInit[:,i] = TB.Ctrl.get_u_for_GridNodes(tau[i], uDachInit)
-    u[:,i] = TB.Ctrl.get_u(tau[i])
+    uInit[:,i] = TB.Ctrl.get_u(t[i], TB.OptimTask.final_time, uDachInit)
+    u[:,i] = TB.Ctrl.get_u(t[i], TB.OptimTask.final_time, TB.OptimTask.FD_ctrl_grid_nodes)
     q = TB.FreeDyn.API.Q[:, 0]
     y[i] = q[7] - q[0]
     ybar[i] = TB.OptimTask.UserFcts.get_target_path(t[i])  

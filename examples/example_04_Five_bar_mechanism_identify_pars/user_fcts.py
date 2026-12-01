@@ -65,9 +65,9 @@ class UserFcts():
         return None
 # -----------------------------------------------------------------------------
 
-    def get_lagrangian_dForceVars(self, FreeDyn):
+    def get_lagrangian_dForceVars(self, dataOpt, FreeDyn, Ctrl):
         
-        # Allocate in __init__ as self.dLdFvars = np.zeros(FreeDyn.nDof)
+        # Allocate in __init__ as self.dLdFvars = np.zeros(num_Fvars)
         # If you want to zero all entries, use self.dLdFvars.fill(0.0)
         # If you want to access an element, use self.dLdFvars[i] = ...
         # If dLdFvars = 0, then only use "return None"

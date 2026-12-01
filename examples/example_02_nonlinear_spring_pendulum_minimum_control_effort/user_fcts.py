@@ -26,7 +26,7 @@ class UserFcts():
         
         # lagrangian of the optimization problem: J = \int_{t_0}^{t_f} L dt
         
-        u = Ctrl.get_u(FreeDyn.API.t / dataOpt.final_time)
+        u = Ctrl.get_u(FreeDyn.API.t, dataOpt.final_time, dataOpt.FD_ctrl_grid_nodes)
 
         return 0.5 * np.dot(u, u)
 # -----------------------------------------------------------------------------
@@ -58,7 +58,7 @@ class UserFcts():
         # If you want to access an element, use self.dLdFvars[i] = ...
         # If dLdFvars = 0, then only use "return None"
         
-        self.dLdFvars = Ctrl.get_u(FreeDyn.API.t / dataOpt.final_time).T
+        self.dLdFvars = Ctrl.get_u(FreeDyn.API.t, dataOpt.final_time, dataOpt.FD_ctrl_grid_nodes).T
         
         return None
 # -----------------------------------------------------------------------------

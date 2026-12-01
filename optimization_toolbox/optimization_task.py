@@ -2,23 +2,29 @@ import numpy as np
 
 class OptimTask():
     
-    def __init__(self, UpdateOptimVars, UserFunctions, AdjGrad, FreeDyn, Ctrl,
+    def __init__(self, UpdateOptimVars, UserFunctions, AdjGrad,
                  num_opt_vars, num_xF,
                  tF, xF,
-                 FD_pars_name):
-        
-        self.num_opt_vars = num_opt_vars
-        self.num_xF = num_xF
-        self.final_time = tF
-        self.xF = xF
-        
-        # FreeDyn parameters which are optimized 
-        self.FD_pars_name = FD_pars_name
-        self.FD_pars = None
+                 FD_pars_name, FD_ctrl_name):
         
         self.UpdateOptimVars = UpdateOptimVars()
         self.adjGrads = AdjGrad
         self.UserFcts = UserFunctions
+        
+        self.num_opt_vars = num_opt_vars
+        self.num_xF = num_xF
+        self.xF = xF
+        
+        # Final time: If optimized, then initial value = NONE
+        self.final_time = tF
+        
+        # FreeDyn parameters: If not optimized, then FD_pars_name = NONE
+        self.FD_pars_name = FD_pars_name
+        self.FD_pars = None
+        
+        # FreeDyn ctrls: If not optimized, then FD_ctrl_name = NONE
+        self.FD_ctrl_name = FD_ctrl_name
+        self.FD_ctrl_grid_nodes = None
 
 # =============================================================================
 #  Cost functional J
@@ -43,7 +49,6 @@ class OptimTask():
             FreeDyn.fetch_and_update_states_at_index(i)
             t_left = FreeDyn.API.t
             integrand_left = self.UserFcts.get_lagrangian(self, FreeDyn, Ctrl)
-
             J += (t_right - t_left) * (integrand_left + integrand_right)
             
             # t_i+1 are the old values of t_i

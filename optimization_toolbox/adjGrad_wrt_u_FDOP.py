@@ -5,21 +5,24 @@ from .BDF_core import BDF
 
 class adjGrads_OCP():
     
-    def __init__(self, FreeDyn, Ctrl, num_xF):
+    def __init__(self, FreeDyn, num_ctrls, num_grid_nodes, num_xF):
         
         self.BC_FDOP = CoreBC.create(FreeDyn, num_xF)
         self.BDF = BDF.create(FreeDyn, num_xF)
 
-        self.adjGrad_J_buff = np.zeros((2, Ctrl.num_ctrls, Ctrl.num_grid_nodes))
-        self.adjGrad_J_buff_view0 = self.adjGrad_J_buff[0].reshape(-1)
-        self.adjGrad_J_buff_view1 = self.adjGrad_J_buff[1].reshape(-1)
+        self.grad_J_buff = np.zeros((2, num_ctrls, num_grid_nodes))
+        self.grad_J_buff_view0 = self.grad_J_buff[0].reshape(-1)
+        self.grad_J_buff_view1 = self.grad_J_buff[1].reshape(-1)
         
         if num_xF > 0:
-            ctrl_all = Ctrl.num_ctrls * Ctrl.num_grid_nodes
-            self.adjGrad_Phi_buff = np.zeros((2, num_xF, Ctrl.num_ctrls, Ctrl.num_grid_nodes))
-            self.adjGrad_Phi_buff_view0 = self.adjGrad_Phi_buff[0].reshape(num_xF, ctrl_all)
-            self.adjGrad_Phi_buff_view1 = self.adjGrad_Phi_buff[1].reshape(num_xF, ctrl_all)
-# -----------------------------------------------------------------------------        
+            ctrl_all = num_ctrls * num_grid_nodes
+            self.grad_Phi_buff = np.zeros((2, num_xF, num_ctrls, num_grid_nodes))
+            self.grad_Phi_buff_view0 = self.grad_Phi_buff[0].reshape(num_xF, ctrl_all)
+            self.grad_Phi_buff_view1 = self.grad_Phi_buff[1].reshape(num_xF, ctrl_all)
+
+# =============================================================================
+# Adjoint gradients
+# =============================================================================         
 
     def adjGrad_J(self, dataOpt, UserFcts, FreeDyn, Ctrl):
         
@@ -28,42 +31,39 @@ class adjGrads_OCP():
         
         """ t = t_f / init BDF routine """
         idx_buff = 0
-        FreeDyn.fetch_and_update_states_at_index(FreeDyn.num_time_steps-1)
+        FreeDyn.update_next_step_adj_grad(FreeDyn.num_time_steps-1)
         tRight = FreeDyn.API.t
         self.BC_FDOP.get_consistent_BC_J(self.BDF, FreeDyn) 
         UserFcts.get_lagrangian_dForceVars(dataOpt, FreeDyn, Ctrl)
-        FreeDyn.update_dForce_dFDparam()
         Ldu_adjP_fdu = UserFcts.dLdFvars + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
-        Ctrl.update_vecC(tRight/dataOpt.final_time)
-        np.outer(Ldu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
+        Ctrl.update_interp_vec_c(tRight/dataOpt.final_time)
+        np.outer(Ldu_adjP_fdu, Ctrl.buff_vec_c, out = self.grad_J_buff[idx_buff])
         
         """ BDF order 1 """
         idx_buff = 1 - idx_buff
-        FreeDyn.fetch_and_update_states_at_index(FreeDyn.num_time_steps-2)
+        FreeDyn.update_next_step_adj_grad(FreeDyn.num_time_steps-2)
         tLeft = FreeDyn.API.t
         deltaT = tRight - tLeft
-        self.BDF.BDForder1_singleStep_J(UserFcts, FreeDyn, deltaT)
+        self.BDF.order1_single_step_J(UserFcts, FreeDyn, deltaT)
         UserFcts.get_lagrangian_dForceVars(dataOpt, FreeDyn, Ctrl)
-        FreeDyn.update_dForce_dFDparam()
         Ldu_adjP_fdu = UserFcts.dLdFvars + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
-        Ctrl.update_vecC(tLeft/dataOpt.final_time)
-        np.outer(Ldu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
-        dJdu = deltaT * (self.adjGrad_J_buff_view0 + self.adjGrad_J_buff_view1)
+        Ctrl.update_interp_vec_c(tLeft/dataOpt.final_time)
+        np.outer(Ldu_adjP_fdu, Ctrl.buff_vec_c, out = self.grad_J_buff[idx_buff])
+        dJdu = deltaT * (self.grad_J_buff_view0 + self.grad_J_buff_view1)
                 
         """ BDF order 2 """        
         for i in range(FreeDyn.num_time_steps-3, -1, -1):
             idx_buff = 1 - idx_buff
             tRight = tLeft
-            FreeDyn.fetch_and_update_states_at_index(i)
+            FreeDyn.update_next_step_adj_grad(i)
             tLeft = FreeDyn.API.t
             deltaT = tRight - tLeft
-            self.BDF.BDForder2_singleStep_J(UserFcts, FreeDyn, deltaT)
+            self.BDF.order2_single_step_J(UserFcts, FreeDyn, deltaT)
             UserFcts.get_lagrangian_dForceVars(dataOpt, FreeDyn, Ctrl)
-            FreeDyn.update_dForce_dFDparam()
             Ldu_adjP_fdu = UserFcts.dLdFvars + self.BDF.adjP_J.T @ FreeDyn.SysMat.dForce_dFDparam
-            Ctrl.update_vecC(tLeft/dataOpt.final_time)
-            np.outer(Ldu_adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_J_buff[idx_buff])
-            dJdu += deltaT * (self.adjGrad_J_buff_view0 + self.adjGrad_J_buff_view1)
+            Ctrl.update_interp_vec_c(tLeft/dataOpt.final_time)
+            np.outer(Ldu_adjP_fdu, Ctrl.buff_vec_c, out = self.grad_J_buff[idx_buff])
+            dJdu += deltaT * (self.grad_J_buff_view0 + self.grad_J_buff_view1)
             
         dJdu *= 0.5 
                 
@@ -77,39 +77,36 @@ class adjGrads_OCP():
         
         """ t = t_f / init BDF routine """
         idx_buff = 0
-        FreeDyn.fetch_and_update_states_at_index(FreeDyn.num_time_steps-1)
+        FreeDyn.update_next_step_adj_grad(FreeDyn.num_time_steps-1)
         tRight = FreeDyn.API.t
         self.BC_FDOP.get_consistent_BC_Phi(self.BDF, UserFcts, FreeDyn) 
-        Ctrl.update_vecC(tRight/dataOpt.final_time)
-        FreeDyn.update_dForce_dFDparam()
+        Ctrl.update_interp_vec_c(tRight/dataOpt.final_time)
         adjP_fdu = self.BDF.adjP_Phi.T @ FreeDyn.SysMat.dForce_dFDparam
-        np.multiply.outer(adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_Phi_buff[idx_buff])
+        np.multiply.outer(adjP_fdu, Ctrl.buff_vec_c, out = self.grad_Phi_buff[idx_buff])
         
         """ BDF order 1 """ 
         idx_buff = 1 - idx_buff
-        FreeDyn.fetch_and_update_states_at_index(FreeDyn.num_time_steps-2)
+        FreeDyn.update_next_step_adj_grad(FreeDyn.num_time_steps-2)
         tLeft = FreeDyn.API.t
         deltaT = tRight - tLeft
-        self.BDF.BDForder1_singleStep_Phi(FreeDyn, deltaT)
-        Ctrl.update_vecC(tLeft/dataOpt.final_time)
-        FreeDyn.update_dForce_dFDparam()
+        self.BDF.order1_single_step_Phi(FreeDyn, deltaT)
+        Ctrl.update_interp_vec_c(tLeft/dataOpt.final_time)
         adjP_fdu = self.BDF.adjP_Phi.T @ FreeDyn.SysMat.dForce_dFDparam
-        np.multiply.outer(adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_Phi_buff[idx_buff])
-        dPhidu = deltaT * (self.adjGrad_Phi_buff_view0 + self.adjGrad_Phi_buff_view1)
+        np.multiply.outer(adjP_fdu, Ctrl.buff_vec_c, out = self.grad_Phi_buff[idx_buff])
+        dPhidu = deltaT * (self.grad_Phi_buff_view0 + self.grad_Phi_buff_view1)
         
         """ BDF order 2 """      
         for i in range(FreeDyn.num_time_steps-3, -1, -1):
             idx_buff = 1 - idx_buff
             tRight = tLeft
-            FreeDyn.fetch_and_update_states_at_index(i)
+            FreeDyn.update_next_step_adj_grad(i)
             tLeft = FreeDyn.API.t
             deltaT = tRight - tLeft
-            self.BDF.BDForder2_singleStep_Phi(FreeDyn, deltaT)
-            Ctrl.update_vecC(tLeft/dataOpt.final_time)
-            FreeDyn.update_dForce_dFDparam()
+            self.BDF.order2_single_step_Phi(FreeDyn, deltaT)
+            Ctrl.update_interp_vec_c(tLeft/dataOpt.final_time)
             adjP_fdu = self.BDF.adjP_Phi.T @ FreeDyn.SysMat.dForce_dFDparam
-            np.multiply.outer(adjP_fdu, Ctrl.buff_vecC, out = self.adjGrad_Phi_buff[idx_buff])
-            dPhidu += deltaT * (self.adjGrad_Phi_buff_view0 + self.adjGrad_Phi_buff_view1)
+            np.multiply.outer(adjP_fdu, Ctrl.buff_vec_c, out = self.grad_Phi_buff[idx_buff])
+            dPhidu += deltaT * (self.grad_Phi_buff_view0 + self.grad_Phi_buff_view1)
             
         dPhidu *= 0.5
                 

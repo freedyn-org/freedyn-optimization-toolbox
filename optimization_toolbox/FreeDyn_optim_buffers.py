@@ -26,19 +26,21 @@ class FreeDynBuffers():
         
     def init_sys_mat_slots_for_adj_BC(self, memory_layout):
         attr_name = 'sp_mat' if memory_layout else 'dense_mat'
-        
         scale = np.array([1.0, 1.0, 1.0])
         row_pos = np.array([0, 0, 1], dtype=c_int)
         col_pos = np.array([0, 1, 0], dtype=c_int)
-        id_adj_w = np.array([112, 201, 301], dtype=c_int)
-        id_adj_p = np.array([101, 201, 301], dtype=c_int)
-        coeff_mat_BC_adjW_idx = fd.analysis.create_matrix(id_adj_w, row_pos, col_pos, scale)
-        coeff_mat_BC_adjP_idx = fd.analysis.create_matrix(id_adj_p, row_pos, col_pos, scale)
-        self.slot_coeff_mat_BC_adjW = fd.ModelRelatedMatrixBuffer(coeff_mat_BC_adjW_idx, memory_layout)
-        self.slot_coeff_mat_BC_adjP = fd.ModelRelatedMatrixBuffer(coeff_mat_BC_adjP_idx, memory_layout)
-        self.coeff_mat_BC_adjW = getattr(self.slot_coeff_mat_BC_adjW, attr_name) 
-        self.coeff_mat_BC_adjP = getattr(self.slot_coeff_mat_BC_adjP, attr_name) 
         
+        # coeff. matrix for adj var W:   I | Cq^Tr  \\  Cq | 0
+        id_adj_w = np.array([112, 201, 301], dtype=c_int)
+        coeff_mat_BC_adjW_idx = fd.analysis.create_matrix(id_adj_w, row_pos, col_pos, scale)
+        self.slot_coeff_mat_BC_adjW = fd.ModelRelatedMatrixBuffer(coeff_mat_BC_adjW_idx, memory_layout)
+        self.coeff_mat_BC_adjW = getattr(self.slot_coeff_mat_BC_adjW, attr_name) 
+        
+        # coeff. matrix for adj var P:   M | Cq^Tr  \\  Cq | 0
+        id_adj_p = np.array([101, 201, 301], dtype=c_int)
+        coeff_mat_BC_adjP_idx = fd.analysis.create_matrix(id_adj_p, row_pos, col_pos, scale)
+        self.slot_coeff_mat_BC_adjP = fd.ModelRelatedMatrixBuffer(coeff_mat_BC_adjP_idx, memory_layout)
+        self.coeff_mat_BC_adjP = getattr(self.slot_coeff_mat_BC_adjP, attr_name) 
 # ----------------------------------------------------------------------------- 
 
     def update_dForce_dFDparam(self):
@@ -62,8 +64,10 @@ class FreeDynBuffers():
         self.slot_coeff_mat_BC_adjW.apply_to_cached_matrix()
         self.slot_coeff_mat_BC_adjP.update_from_dll()
         self.slot_coeff_mat_BC_adjP.apply_to_cached_matrix()
-# -----------------------------------------------------------------------------
 
+# =============================================================================
+# System - Matrix layout dense
+# =============================================================================
 
 class FreeDynBuffersDense(FreeDynBuffers):
 
@@ -118,8 +122,10 @@ class FreeDynBuffersDense(FreeDynBuffers):
         self.slot_fv_tr.apply_to_cached_matrix()
         self.slot_G.update_from_dll()   
         self.slot_G.apply_to_cached_matrix()
-# -----------------------------------------------------------------------------     
 
+# =============================================================================
+# System - Matrix layout sparse
+# =============================================================================
 
 class FreeDynBuffersSparse(FreeDynBuffers):
     
