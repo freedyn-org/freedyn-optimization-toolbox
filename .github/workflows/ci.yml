@@ -1,0 +1,58 @@
+name: Python Ruff CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: Python — Ruff Lint, Format & Checks
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Ruff
+        run: |
+          python -m pip install --upgrade pip
+          pip install "ruff==0.17.6"
+          # Falls Projektabhängigkeiten vorhanden sind, bei Bedarf aktivieren:
+          # if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Lint (ruff check)
+        id: lint
+        run: ruff check --output-format=github optimization_toolbox/
+
+      - name: Format check (ruff format)
+        id: format
+        run: ruff format --check --output-format=github optimization_toolbox/
+
+      - name: Syntax check
+        id: syntax
+        run: python -m py_compile $(find optimization_toolbox -name '*.py' | sort)
+
+      - name: Job summary
+        if: always()
+        run: |
+          echo "## Python (${{ matrix.python-version }}) — Ruff & Checks" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Lint (ruff check) | ${{ steps.lint.outcome == 'success' && '✅' || steps.lint.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Format (ruff format) | ${{ steps.format.outcome == 'success' && '✅' || steps.format.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Syntax check | ${{ steps.syntax.outcome == 'success' && '✅' || steps.syntax.outcome == 'skipped' && '⏭️' || '❌' }} |" >> $GITHUB_STEP_SUMMARY
