@@ -17,7 +17,6 @@ from .update_optim_vars_if_changed import UpdateOCP, UpdateParamIdent, UpdateTOC
 # =============================================================================
 # Optimal control problem with fixed final time
 # =============================================================================
-
 def _setup_optim_ctrl(user_fcts,
                       path_FDdll: None | str,
                       fds_path: str, 
@@ -44,7 +43,6 @@ def _setup_optim_ctrl(user_fcts,
 # =============================================================================
 # Optimal control problem with free final time
 # =============================================================================
-
 def _setup_time_optim_ctrl(user_fcts,
                            path_FDdll: None | str,
                            fds_path: str,
@@ -71,7 +69,6 @@ def _setup_time_optim_ctrl(user_fcts,
 # =============================================================================
 # Parameter Identification with fixed final time
 # =============================================================================
-
 def _setup_param_ident(user_fcts,
                        path_FDdll: None | str,
                        fds_path: str,
