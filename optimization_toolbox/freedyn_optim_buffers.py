@@ -20,24 +20,24 @@ class FreeDynBuffers:
         self.init_sys_mat_slots()
         self.init_sys_mat_slots_for_adj_BC(memory_layout)
 # -----------------------------------------------------------------------------
-            
+
     def init_dForce_dFDparam(self, name_dForce_dparam):
         self.buffer_dForce_dFDparam = fd.ForceParameterDerivativeMatrixBuffer(name_dForce_dparam)
         self.dForce_dFDparam = self.buffer_dForce_dFDparam.data
-# -----------------------------------------------------------------------------        
+# -----------------------------------------------------------------------------
         
     def init_sys_mat_slots_for_adj_BC(self, memory_layout):
         attr_name = 'sp_mat' if memory_layout else 'dense_mat'
         scale = np.array([1.0, 1.0, 1.0])
         row_pos = np.array([0, 0, 1], dtype=c_int)
         col_pos = np.array([0, 1, 0], dtype=c_int)
-        
+
         # coeff. matrix for adj var W:   I | Cq^Tr  \\  Cq | 0
         id_adj_w = np.array([112, 201, 301], dtype=c_int)
         coeff_mat_BC_adjW_idx = fd.analysis.create_matrix(id_adj_w, row_pos, col_pos, scale)
         self.slot_coeff_mat_BC_adjW = fd.ModelRelatedMatrixBuffer(coeff_mat_BC_adjW_idx, memory_layout)
         self.coeff_mat_BC_adjW = getattr(self.slot_coeff_mat_BC_adjW, attr_name) 
-        
+
         # coeff. matrix for adj var P:   M | Cq^Tr  \\  Cq | 0
         id_adj_p = np.array([101, 201, 301], dtype=c_int)
         coeff_mat_BC_adjP_idx = fd.analysis.create_matrix(id_adj_p, row_pos, col_pos, scale)
@@ -48,7 +48,7 @@ class FreeDynBuffers:
     def update_dForce_dFDparam(self):
         self.buffer_dForce_dFDparam.update_from_dll()
 # ----------------------------------------------------------------------------- 
-            
+
     def update_sys_mat_for_consistent_BC_J(self, API):
         API.update_jacobian()
         self.slot_M.update_from_dll()
@@ -61,7 +61,7 @@ class FreeDynBuffers:
         self.slot_M.apply_to_cached_matrix()
         self.slot_CqvDq.update_from_dll()
         self.slot_CqvDq.apply_to_cached_matrix()
-        
+
         self.slot_coeff_mat_BC_adjW.update_from_dll()
         self.slot_coeff_mat_BC_adjW.apply_to_cached_matrix()
         self.slot_coeff_mat_BC_adjP.update_from_dll()
@@ -74,17 +74,17 @@ class FreeDynBuffers:
 class FreeDynBuffersDense(FreeDynBuffers):
 
     def init_sys_mat_slots(self):
-        
+
         # Row/Column position and scaling value of single matrix
         pos_mat = np.array([0], dtype=c_int)
         scale_mat = np.array([1.0])
-        
+
         # Mass matrix M
         id_M = np.array([101], dtype=c_int)
         M_idx = fd.analysis.create_matrix(id_M, pos_mat, pos_mat, scale_mat)
         self.slot_M = fd.ModelRelatedMatrixBuffer(M_idx, False)
         self.M = self.slot_M.dense_mat 
-        
+
         # Constraint Jacobian Cq
         id_Cq = np.array([301], dtype=c_int)
         Cq_idx = fd.analysis.create_matrix(id_Cq, pos_mat, pos_mat, scale_mat)
