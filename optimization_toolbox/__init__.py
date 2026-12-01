@@ -27,7 +27,8 @@ def _setup_optim_ctrl(user_fcts,
     num_ctrls: int, 
     num_ctrl_grid_nodes: int, 
     final_time: float, 
-    final_state: None | np.ndarray) -> OptimTB:
+    final_state: None | np.ndarray,
+    ) -> OptimTB:
 
     num_optVars = num_ctrls * num_ctrl_grid_nodes
     num_xF = 0 if final_state is None else len(final_state)
@@ -53,7 +54,8 @@ def _setup_time_optim_ctrl(user_fcts,
     num_ctrls: int, 
     num_ctrl_grid_nodes: int, 
     final_time: float, 
-    final_state: None | np.ndarray) -> OptimTB:
+    final_state: None | np.ndarray,
+    ) -> OptimTB:
 
     num_optVars = 1 + num_ctrls * num_ctrl_grid_nodes
     num_xF = 0 if final_state is None else len(final_state)
@@ -76,7 +78,8 @@ def _setup_param_ident(user_fcts,
     fds_dForce_dparam_name: Sequence[str],
     fds_meas_name: Sequence[str] | None,
     final_time: float, 
-    final_state: None | np.ndarray) -> OptimTB:
+    final_state: None | np.ndarray,
+    ) -> OptimTB:
 
     num_optVars = len(fds_dForce_dparam_name)
     num_xF = 0 if final_state is None else len(final_state)
