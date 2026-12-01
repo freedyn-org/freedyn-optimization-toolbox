@@ -36,15 +36,15 @@ jobs:
 
       - name: Lint (ruff check)
         id: lint
-        run: ruff check --output-format=github $(git ls-files '*.py')
+        run: ruff check --output-format=github optimization_toolbox/
 
       - name: Format check (ruff format)
         id: format
-        run: ruff format --check --output-format=github $(git ls-files '*.py')
+        run: ruff format --check --output-format=github optimization_toolbox/
 
       - name: Syntax check
         id: syntax
-        run: python -m py_compile $(git ls-files '*.py')
+        run: python -m py_compile $(find optimization_toolbox -name '*.py' | sort)
 
       - name: Tests (pytest)
         id: test
