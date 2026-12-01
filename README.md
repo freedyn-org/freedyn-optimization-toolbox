@@ -1,6 +1,8 @@
 # FreeDyn Optimization Toolbox
 Adjoint-based optimization toolbox for multibody systems using the FreeDyn API
 
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python)](https://www.python.org/)
+
 ```python
 from user_fcts import UserFcts
 from optimization_toolbox import OptimTB
