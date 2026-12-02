@@ -1,9 +1,9 @@
-import sys
 from pathlib import Path
+import sys
+
+import matplotlib
 import numpy as np
 import scipy as sp
-import matplotlib
-import matplotlib.pyplot as plt
 #
 # -----------------------------------------------------------------------------
 #
@@ -111,7 +111,6 @@ res = sp.optimize.minimize(method      = 'SLSQP',                              #
 #
 """ Update optimization variables in class and rerun simulation """
 TB.new_opt_vars(res.x)
-# TB.FreeDyn.write_ctrl_dataSPL()
 #
 # -----------------------------------------------------------------------------
 #
@@ -139,7 +138,7 @@ y_TCP = q[15,:]
 #
 """ Plots """
 matplotlib.rcParams.update({'font.size': 12})
-f = plt.figure(figsize=(12,4))
+f = matplotlib.pyplot.figure(figsize=(12,4))
 
 # plot position of TCP
 ax1 = f.add_subplot(1, 2, 1)
@@ -165,7 +164,7 @@ ax2.grid()
 ax2.legend(loc='upper right',ncols = 1)
 ax2.set_xlim([0, 1])
 
-plt.show()
+matplotlib.pyplot.show()
 #
 # -----------------------------------------------------------------------------
 #

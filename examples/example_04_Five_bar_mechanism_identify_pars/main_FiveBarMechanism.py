@@ -1,9 +1,9 @@
-import sys
 from pathlib import Path
+import sys
+
+import matplotlib
 import numpy as np
 import scipy as sp
-import matplotlib
-import matplotlib.pyplot as plt
 #
 # -----------------------------------------------------------------------------
 #
@@ -48,8 +48,8 @@ fds_meas_name = ["dispX_P2", "dispY_P2"]                   # FreeDyn measures
 # -----------------------------------------------------------------------------
 #
 """ Define controls """
-num_ctrls = 0     # number of controls
-num_ctrl_grid_nodes = 0   # number of grid nodes per control
+num_ctrls = 0              # number of controls
+num_ctrl_grid_nodes = 0    # number of grid nodes per control
 
 uDachInit = np.zeros(num_ctrl_grid_nodes*num_ctrls)
 #
@@ -57,8 +57,7 @@ uDachInit = np.zeros(num_ctrl_grid_nodes*num_ctrls)
 #
 """ Define final state of the MBS system """
 final_time = 5             # final time
-final_state = None   # final constraints,
-                     # if no xF are used, set: xF = None
+final_state = None         # final constraints | if no, set: None
 #
 # -----------------------------------------------------------------------------
 #
@@ -128,7 +127,7 @@ for i in range(TB.FreeDyn.num_time_steps-1, -1, -1):
 #
 """ Plots """
 matplotlib.rcParams.update({'font.size': 12})
-f = plt.figure(figsize=(12,4))
+f = matplotlib.pyplot.figure(figsize=(12,4))
 
 # plot position Point 2
 ax1 = f.add_subplot(1, 2, 1)
@@ -148,7 +147,7 @@ ax2.set_ylabel('Velocity in m/s')
 ax2.legend(loc='upper right',ncols = 2)
 ax2.grid()
 
-plt.show()
+matplotlib.pyplot.show()
 #
 # -----------------------------------------------------------------------------
 #
