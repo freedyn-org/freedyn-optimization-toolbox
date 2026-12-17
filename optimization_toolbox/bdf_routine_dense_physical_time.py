@@ -66,6 +66,28 @@ class DenseBDF(BDF):
     # BDF Routine: Int. order 1
     # =============================================================================
 
+    def order1_post_steps_shared_comp(self, UserFcts, FreeDyn):
+        self.BDF1_eta0_inv = 1 / self.BDF1_eta0
+
+        # Compute linear combinations
+        np.multiply(
+            self.BDF1_eta1, self.buff_adjW_J[self.buff_idx1, :], out=self.eta_x_adjW_J
+        )
+        self.sol_vec_J[: self.dim_block1] = (
+            -self.BDF1_eta1 * self.buff_M_x_AdjP_J[self.buff_idx1, :]
+        )
+        np.multiply(
+            self.BDF1_eta1,
+            self.buff_adjW_Phi[self.buff_idx1, :, :],
+            out=self.eta_x_adjW_Phi,
+        )
+        self.sol_vec_Phi[: self.dim_block1, :] = (
+            -self.BDF1_eta1 * self.buff_M_x_AdjP_Phi[self.buff_idx1, :, :]
+        )
+
+        self.shared_post_steps_shared_comp(UserFcts, FreeDyn, self.BDF1_eta0, self.BDF1_eta0_inv)
+    # -----------------------------------------------------------------------------
+
     def order1_post_steps_J(self, UserFcts, FreeDyn):
         self.BDF1_eta0_inv = 1 / self.BDF1_eta0
 
@@ -78,6 +100,7 @@ class DenseBDF(BDF):
         )
 
         self.shared_post_steps_J(UserFcts, FreeDyn, self.BDF1_eta0, self.BDF1_eta0_inv)
+    # -----------------------------------------------------------------------------
 
     def order1_post_steps_Phi(self, FreeDyn):
         self.BDF1_eta0_inv = 1 / self.BDF1_eta0
@@ -98,6 +121,40 @@ class DenseBDF(BDF):
     # BDF Routine: Int. order 2
     # =============================================================================
 
+    def order2_post_steps_shared_comp(self, UserFcts, FreeDyn):
+
+        self.BDF2_eta0_inv = 1 / self.BDF2_eta0
+
+        # Compute linear combinations
+        np.multiply(
+            self.BDF2_eta1, self.buff_adjW_J[self.buff_idx1, :], out=self.eta_x_adjW_J
+        )
+        np.multiply(
+            self.BDF2_eta1,
+            self.buff_adjW_Phi[self.buff_idx1, :, :],
+            out=self.eta_x_adjW_Phi,
+        )
+        
+        self.eta_x_adjW_J += self.BDF2_eta2 * self.buff_adjW_J[self.buff_idx2, :]
+        self.eta_x_adjW_Phi += self.BDF2_eta2 * self.buff_adjW_Phi[self.buff_idx2, :, :]
+        
+        self.sol_vec_J[: self.dim_block1] = (
+            -self.BDF2_eta1 * self.buff_M_x_AdjP_J[self.buff_idx1, :]
+        )
+        self.sol_vec_J[: self.dim_block1] -= (
+            self.BDF2_eta2 * self.buff_M_x_AdjP_J[self.buff_idx2, :]
+        )
+        
+        self.sol_vec_Phi[: self.dim_block1, :] = (
+            -self.BDF2_eta1 * self.buff_M_x_AdjP_Phi[self.buff_idx1, :, :]
+        )
+        self.sol_vec_Phi[: self.dim_block1, :] -= (
+            self.BDF2_eta2 * self.buff_M_x_AdjP_Phi[self.buff_idx2, :, :]
+        )
+
+        self.shared_post_steps_shared_comp(UserFcts, FreeDyn, self.BDF2_eta0, self.BDF2_eta0_inv)
+    # -----------------------------------------------------------------------------
+
     def order2_post_steps_J(self, UserFcts, FreeDyn):
 
         self.BDF2_eta0_inv = 1 / self.BDF2_eta0
@@ -115,6 +172,8 @@ class DenseBDF(BDF):
         )
 
         self.shared_post_steps_J(UserFcts, FreeDyn, self.BDF2_eta0, self.BDF2_eta0_inv)
+        
+    # -----------------------------------------------------------------------------
 
     def order2_post_steps_Phi(self, FreeDyn):
 
@@ -134,11 +193,66 @@ class DenseBDF(BDF):
             self.BDF2_eta2 * self.buff_M_x_AdjP_Phi[self.buff_idx2, :, :]
         )
 
-        self.shared_post_steps_Phi(FreeDyn, self.BDF2_eta0, self.BDF2_eta0_inv)
+        self.shared_post_steps_Phi(FreeDyn, self.BDF2_eta0, self.BDF2_eta0_inv)    
 
     # =============================================================================
     # BDF Routine: Shared post steps
     # =============================================================================
+    def shared_post_steps_shared_comp(self, UserFcts, FreeDyn, eta0, eta0_inv):
+
+        # Update system matricies at BDF step s_n
+        FreeDyn.update_sys_mat_for_BDF()
+
+        # Modify eta_x_adjW_J for pre-computing the diff
+        self.eta_x_adjW_J -= UserFcts.dLdq.T
+
+        # Update coeff. matrix and add missing terms to the solution vector
+        self.update_coeff_mat_adj_sys(FreeDyn, eta0, eta0_inv)
+        
+        self.sol_vec_J[: self.dim_block1] += UserFcts.dLdv.T
+        self.sol_vec_J[: self.dim_block1] -= eta0_inv * self.eta_x_adjW_J
+        self.sol_vec_J[self.dim_block1 : self.dim_block2] = (
+            FreeDyn.SysMat.Cq @ self.eta_x_adjW_J
+        )
+        
+        self.sol_vec_Phi[: self.dim_block1, :] -= eta0_inv * self.eta_x_adjW_Phi
+        self.sol_vec_Phi[self.dim_block1 : self.dim_block2, :] = (
+            FreeDyn.SysMat.Cq @ self.eta_x_adjW_Phi
+        )
+
+        # Compute adj_vars p, sigma, mu at BDF step s_n
+        vec_P_Sig_MU_J = np.linalg.solve(self.coeff_mat, self.sol_vec_J)
+        vec_P_Sig_MU_Phi = np.linalg.solve(self.coeff_mat, self.sol_vec_Phi)
+
+        # idx shift - use memory of idx = 2 for idx = 0
+        self.shift_buff_indices()
+
+        # Compute adj p at time idx = 0
+        self.adjP_J[:] = vec_P_Sig_MU_J[: self.dim_block1]
+        self.adjP_Phi[:] = vec_P_Sig_MU_Phi[: self.dim_block1]
+
+        # Compute adj w at time idx = 0
+        self.buff_adjW_J[self.buff_idx1, :] = FreeDyn.SysMat.G @ self.adjP_J
+        self.buff_adjW_J[self.buff_idx1, :] += (
+            FreeDyn.SysMat.CqvDq.T @ vec_P_Sig_MU_J[self.dim_block1 : self.dim_block2]
+        )
+        self.buff_adjW_J[self.buff_idx1, :] += (
+            FreeDyn.SysMat.Cq.T @ vec_P_Sig_MU_J[self.dim_block2 :]
+        )
+        self.buff_adjW_J[self.buff_idx1, :] -= self.eta_x_adjW_J
+        self.buff_adjW_J[self.buff_idx1, :] *= eta0_inv
+        
+        self.buff_adjW_Phi[self.buff_idx1, :, :] = FreeDyn.SysMat.G @ self.adjP_Phi
+        self.buff_adjW_Phi[self.buff_idx1, :, :] += (
+            FreeDyn.SysMat.CqvDq.T @ vec_P_Sig_MU_Phi[self.dim_block1 : self.dim_block2, :]
+        )
+        self.buff_adjW_Phi[self.buff_idx1, :, :] += (
+            FreeDyn.SysMat.Cq.T @ vec_P_Sig_MU_Phi[self.dim_block2 :, :]
+        )
+        self.buff_adjW_Phi[self.buff_idx1, :, :] -= self.eta_x_adjW_Phi
+        self.buff_adjW_Phi[self.buff_idx1, :, :] *= eta0_inv
+    # -----------------------------------------------------------------------------
+
     def shared_post_steps_J(self, UserFcts, FreeDyn, eta0, eta0_inv):
 
         # Update system matricies at BDF step s_n
@@ -174,7 +288,6 @@ class DenseBDF(BDF):
         )
         self.buff_adjW_J[self.buff_idx1, :] -= self.eta_x_adjW_J
         self.buff_adjW_J[self.buff_idx1, :] *= eta0_inv
-
     # -----------------------------------------------------------------------------
 
     def shared_post_steps_Phi(self, FreeDyn, eta0, eta0_inv):
@@ -208,3 +321,4 @@ class DenseBDF(BDF):
         )
         self.buff_adjW_Phi[self.buff_idx1, :, :] -= self.eta_x_adjW_Phi
         self.buff_adjW_Phi[self.buff_idx1, :, :] *= eta0_inv
+    # -----------------------------------------------------------------------------

@@ -88,6 +88,13 @@ class BDF:
 
     # -----------------------------------------------------------------------------
 
+    def order1_single_step_shared_comp(self, UserFcts, FreeDyn, deltaT):
+        self.shared_pre_steps_shared_comp(UserFcts, FreeDyn)  # memory independent
+        self.order1_coeffs_eta(deltaT)
+        self.order1_post_steps_shared_comp(UserFcts, FreeDyn)  # memory dependent
+
+    # -----------------------------------------------------------------------------
+
     def order1_single_step_J(self, UserFcts, FreeDyn, deltaT):
         self.shared_pre_steps_J(UserFcts, FreeDyn)  # memory independent
         self.order1_coeffs_eta(deltaT)
@@ -115,6 +122,13 @@ class BDF:
 
     # -----------------------------------------------------------------------------
 
+    def order2_single_step_shared_comp(self, UserFcts, FreeDyn, deltaT):
+        self.shared_pre_steps_shared_comp(UserFcts, FreeDyn)  # memory independent
+        self.order2_coeffs_eta(deltaT)
+        self.order2_post_steps_shared_comp(UserFcts, FreeDyn)  # memory dependent
+
+    # -----------------------------------------------------------------------------
+
     def order2_single_step_J(self, UserFcts, FreeDyn, deltaT):
         self.shared_pre_steps_J(UserFcts, FreeDyn)  # memory independent
         self.order2_coeffs_eta(deltaT)
@@ -130,6 +144,20 @@ class BDF:
     # =============================================================================
     # BDF Routine: Shared pre steps - memory independent
     # =============================================================================
+
+    def shared_pre_steps_shared_comp(self, UserFcts, FreeDyn):
+
+        # Compute M(s_n-1) * adjP(s_n-1) - must before update_MBS_SysMat, because s_n-1 is needed!
+        self.buff_M_x_AdjP_J[self.buff_idx1, :] = FreeDyn.SysMat.M @ self.adjP_J
+        self.buff_M_x_AdjP_Phi[self.buff_idx1, :, :] = FreeDyn.SysMat.M @ self.adjP_Phi
+
+        # Updates user functions to time step s_n
+        UserFcts.get_lagrangian_dq(FreeDyn)
+        UserFcts.get_lagrangian_dv(FreeDyn)
+
+        # update_sys_mat_for_BDF() is carried out within _dense/_spare
+
+    # -----------------------------------------------------------------------------
 
     def shared_pre_steps_J(self, UserFcts, FreeDyn):
 

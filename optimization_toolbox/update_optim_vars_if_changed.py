@@ -20,6 +20,7 @@ class UpdateOCP:
             OptimTask.FD_ctrl_grid_nodes = mat_ctrl_gridNodes_new.copy()
             FreeDyn.update_ctrl_spline(OptimTask, Ctrl)
             FreeDyn.compute_due_to_change(OptimTask.final_time)
+            OptimTask.reuse_adj_grads = False
 
 
 # -----------------------------------------------------------------------------
@@ -47,6 +48,7 @@ class UpdateTOCP:
             OptimTask.FD_ctrl_grid_nodes = mat_ctrl_gridNodes_new.copy()
             FreeDyn.update_ctrl_spline(OptimTask, Ctrl)
             FreeDyn.compute_due_to_change(OptimTask.final_time)
+            OptimTask.reuse_adj_grads = False
 
 
 # -----------------------------------------------------------------------------
@@ -64,6 +66,7 @@ class UpdateParamIdent:
             OptimTask.FD_pars = z.copy()
             FreeDyn.update_FD_pars(OptimTask.FD_pars_name, OptimTask.FD_pars)
             FreeDyn.compute_due_to_change(OptimTask.final_time)
+            OptimTask.reuse_adj_grads = False
 
 
 # -----------------------------------------------------------------------------

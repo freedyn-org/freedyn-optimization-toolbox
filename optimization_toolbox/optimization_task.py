@@ -22,6 +22,10 @@ class OptimTask:
         self.num_opt_vars = num_opt_vars
         self.num_xF = num_xF
         self.xF = xF
+        
+        self.reuse_adj_grads = False
+        self.adj_gradJ = None
+        self.adj_gradPhi = None
 
         # Final time: If optimized, then initial value = NONE
         self.final_time = tF
@@ -73,7 +77,12 @@ class OptimTask:
     def adj_grad_J(self, FreeDyn, Ctrl, z):
         """Gradient of the cost functioncal J by the adjoint method"""
         self.UpdateOptimVars.compute_or_reuse(self, FreeDyn, Ctrl, z)
-        return self.adjGrads.adjGrad_J(self, self.UserFcts, FreeDyn, Ctrl)
+        
+        if not self.reuse_adj_grads:
+            self.adj_gradJ, self.adj_gradPhi = self.adjGrads.shared_comp_adj_grads(self, self.UserFcts, FreeDyn, Ctrl)
+            self.reuse_adj_grads = True
+        
+        return self.adj_gradJ
 
     # -----------------------------------------------------------------------------
 
@@ -124,7 +133,12 @@ class OptimTask:
     def adj_grad_Phi(self, FreeDyn, Ctrl, z):
         """Gradient of the final constraints Phi by the adjoint method"""
         self.UpdateOptimVars.compute_or_reuse(self, FreeDyn, Ctrl, z)
-        return self.adjGrads.adjGrad_Phi(self, self.UserFcts, FreeDyn, Ctrl)
+
+        if not self.reuse_adj_grads:
+            self.adj_gradJ, self.adj_gradPhi = self.adjGrads.shared_comp_adj_grads(self, self.UserFcts, FreeDyn, Ctrl)
+            self.reuse_adj_grads = True
+
+        return self.adj_gradPhi
 
     # -----------------------------------------------------------------------------
 
