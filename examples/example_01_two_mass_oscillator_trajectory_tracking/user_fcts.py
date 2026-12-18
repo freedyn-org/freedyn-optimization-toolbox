@@ -97,7 +97,7 @@ class UserFcts:
         return None
     # -------------------------------------------------------------------------
 
-    def get_Phi(self, FreeDyn, xF):
+    def get_Phi(self, dataOpt, FreeDyn):
         
         """ Final constraints of the optimization problem: Phi(t_f) = 0 
             If no final constraints are imposed, then only use "return None"
