@@ -13,9 +13,10 @@ class DenseBDF(BDF):
 
         self.dim_block1 = FreeDyn.nDof
         self.dim_block2 = self.dim_block1 + FreeDyn.nConstr
+        dim_sys = self.dim_block2 + FreeDyn.nConstr
 
         # coeff. matrix of adjoint system
-        dim_sys = self.init_coeff_mat_adj_sys(FreeDyn)
+        self.init_coeff_mat_adj_sys(dim_sys)
 
         # Note: In post_steps eta_x_adjW_J holds the diff: eta_x_adjW_J - dLdq
         self.eta_x_adjW_J = np.empty(FreeDyn.nDof)
@@ -28,35 +29,31 @@ class DenseBDF(BDF):
     # BDF System - Matrix layout dense
     # =============================================================================
 
-    def init_coeff_mat_adj_sys(self, FreeDyn):
+    def init_coeff_mat_adj_sys(self, dim_sys):
 
         # Allocate the coefficient matrix and create views of the individual blocks
-        dim_sys = self.dim_block2 + FreeDyn.nConstr
         self.coeff_mat = np.zeros((dim_sys, dim_sys))
         block1 = slice(None, self.dim_block1)
         block2 = slice(self.dim_block1, self.dim_block2)
         block3 = slice(self.dim_block2, dim_sys)
-        self.coeff_mat_view_1 = self.coeff_mat[block1, :]
-        self.coeff_mat_view_11 = self.coeff_mat[block1, block1]
-        self.coeff_mat_view_12 = self.coeff_mat[block1, block2]
-        self.coeff_mat_view_2 = self.coeff_mat[block2, :]
-        self.coeff_mat_view_31 = self.coeff_mat[block3, block1]
+        self.coeff_mat_b1all = self.coeff_mat[block1, :]
+        self.coeff_mat_b11 = self.coeff_mat[block1, block1]
+        self.coeff_mat_b12 = self.coeff_mat[block1, block2]
+        self.coeff_mat_b2all = self.coeff_mat[block2, :]
+        self.coeff_mat_b31 = self.coeff_mat[block3, block1]
         
-        self.gesv = get_lapack_funcs("gesv", (self.coeff_mat, ))
-
-        return dim_sys
-
+        self.gesv = get_lapack_funcs("gesv", dtype=np.float64)
     # -----------------------------------------------------------------------------
 
     def update_coeff_mat_adj_sys(self, SysMat, eta0, eta0_inv):
 
         # Update coefficient matrix entries
-        np.multiply(-eta0_inv, SysMat.G_CqvDqTr_CqTr, out=self.coeff_mat_view_1)
-        self.coeff_mat_view_11 += eta0 * SysMat.M
-        self.coeff_mat_view_11 -= SysMat.fv_tr
-        self.coeff_mat_view_12 -= SysMat.Cq.T
-        np.matmul(SysMat.Cq, SysMat.G_CqvDqTr_CqTr, out=self.coeff_mat_view_2)
-        self.coeff_mat_view_31[:] = SysMat.Cq
+        np.multiply(-eta0_inv, SysMat.G_CqvDqTr_CqTr, out=self.coeff_mat_b1all)
+        self.coeff_mat_b11 += eta0 * SysMat.M
+        self.coeff_mat_b11 -= SysMat.fv_tr
+        self.coeff_mat_b12 -= SysMat.Cq.T
+        np.matmul(SysMat.Cq, SysMat.G_CqvDqTr_CqTr, out=self.coeff_mat_b2all)
+        self.coeff_mat_b31[:] = SysMat.Cq
 
     # =============================================================================
     # BDF Routine: Int. order 1
@@ -166,7 +163,7 @@ class DenseBDF(BDF):
         self.adjP_J[:] = vec_P_Sig_MU[: self.dim_block1]
 
         # Compute adj w at time idx = 0
-        self.buff_adjW_J[self.buff_idx1, :] = FreeDyn.SysMat.G_CqvDqTr_CqTr @ vec_P_Sig_MU
+        np.matmul(FreeDyn.SysMat.G_CqvDqTr_CqTr, vec_P_Sig_MU, out=self.buff_adjW_J[self.buff_idx1, :])
         self.buff_adjW_J[self.buff_idx1, :] -= self.eta_x_adjW_J
         self.buff_adjW_J[self.buff_idx1, :] *= eta0_inv
 
@@ -197,6 +194,6 @@ class DenseBDF(BDF):
         self.adjP_Phi[:] = vec_P_Sig_MU[: self.dim_block1]
 
         # Compute adj w at time idx = 0
-        self.buff_adjW_Phi[self.buff_idx1, :, :] = FreeDyn.SysMat.G_CqvDqTr_CqTr @ vec_P_Sig_MU
+        np.matmul(FreeDyn.SysMat.G_CqvDqTr_CqTr, vec_P_Sig_MU, out=self.buff_adjW_Phi[self.buff_idx1, :, :])
         self.buff_adjW_Phi[self.buff_idx1, :, :] -= self.eta_x_adjW_Phi
         self.buff_adjW_Phi[self.buff_idx1, :, :] *= eta0_inv
