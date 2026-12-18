@@ -18,7 +18,7 @@ Opt_TB = OptimTB.ParamIdent(UserFcts, path_FDdll, fds_path, fds_name, fds_dForce
 
 ## Features
 
-→ [`Short Overwiew Demo Examples`](examples/GitHub_Examples_Description.pdf)
+→ [`Short Overview Demo Examples`](examples/GitHub_Examples_Description.pdf)
 
 - Use **OptimCtrl** for optimal control problems with fixed final time
   <table>
