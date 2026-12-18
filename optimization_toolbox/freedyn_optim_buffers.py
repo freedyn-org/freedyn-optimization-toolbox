@@ -105,6 +105,8 @@ class FreeDynBuffersDense(FreeDynBuffers):
         Cq_idx = fd.analysis.create_matrix(id_Cq, pos_mat, pos_mat, scale_mat)
         self.slot_Cq = fd.ModelRelatedMatrixBuffer(Cq_idx, False)
         self.Cq = self.slot_Cq.dense_mat
+        
+        
 
         # CQDT
         id_CqvDq = np.array([302], dtype=c_int)
@@ -125,6 +127,19 @@ class FreeDynBuffersDense(FreeDynBuffers):
         G_idx = fd.analysis.create_matrix(id_matG, pos_matG, pos_matG, scale_matG)
         self.slot_G = fd.ModelRelatedMatrixBuffer(G_idx, False)
         self.G = self.slot_G.dense_mat
+        
+        # G_CqvDqTr_CqTr
+        id_mats = np.array([128, 130, 125, 122,
+                                           202,
+                                           201], dtype=c_int)
+        row_mats = np.array([0, 0, 0, 0, 0, 0], dtype=c_int)
+        col_mats = np.array([0, 0, 0, 0, 1, 2], dtype=c_int)
+        scale_mats = np.array([1.0, -1.0, -1.0, -1.0, 1.0, 1.0])
+        G_CqvDqTr_CqTr_idx = fd.analysis.create_matrix(
+            id_mats, row_mats, col_mats, scale_mats
+        )
+        self.slot_G_CqvDqTr_CqTr = fd.ModelRelatedMatrixBuffer(G_CqvDqTr_CqTr_idx, False)
+        self.G_CqvDqTr_CqTr = self.slot_G_CqvDqTr_CqTr.dense_mat
 
     # -----------------------------------------------------------------------------
 
@@ -140,6 +155,9 @@ class FreeDynBuffersDense(FreeDynBuffers):
         self.slot_fv_tr.apply_to_cached_matrix()
         self.slot_G.update_from_dll()
         self.slot_G.apply_to_cached_matrix()
+        
+        self.slot_G_CqvDqTr_CqTr.update_from_dll()
+        self.slot_G_CqvDqTr_CqTr.apply_to_cached_matrix()
 
 
 # =============================================================================
