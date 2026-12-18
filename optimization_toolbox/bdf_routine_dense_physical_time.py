@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.linalg import get_lapack_funcs
 
 from .bdf_routine_core import BDF
 
@@ -40,6 +41,8 @@ class DenseBDF(BDF):
         self.coeff_mat_view_12 = self.coeff_mat[block1, block2]
         self.coeff_mat_view_2 = self.coeff_mat[block2, :]
         self.coeff_mat_view_31 = self.coeff_mat[block3, block1]
+        
+        self.gesv = get_lapack_funcs("gesv", (self.coeff_mat, ))
 
         return dim_sys
 
@@ -151,7 +154,10 @@ class DenseBDF(BDF):
         )
 
         # Compute adj_vars p, sigma, mu at BDF step s_n
-        vec_P_Sig_MU = np.linalg.solve(self.coeff_mat, self.sol_vec_J)
+        _, _, vec_P_Sig_MU, info = self.gesv(self.coeff_mat, self.sol_vec_J)
+        
+        if info:
+            raise np.linalg.LinAlgError(f"gesv (J): info = {info}")
 
         # idx shift - use memory of idx = 2 for idx = 0
         self.shift_buff_indices()
@@ -179,7 +185,10 @@ class DenseBDF(BDF):
         )
 
         # Compute adj_vars p, sigma, mu at BDF step s_n
-        vec_P_Sig_MU = np.linalg.solve(self.coeff_mat, self.sol_vec_Phi)
+        _, _, vec_P_Sig_MU, info = self.gesv(self.coeff_mat, self.sol_vec_Phi)
+        
+        if info:
+            raise np.linalg.LinAlgError(f"gesv (Phi): info = {info}")
 
         # idx shift - use memory of idx = 2 for idx = 0
         self.shift_buff_indices()
