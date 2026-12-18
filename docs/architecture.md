@@ -1,25 +1,26 @@
 ### Example-Dependent Files
 
-| File name    | Tasks                                                                           |
-|--------------|---------------------------------------------------------------------------------|
-| main_*.py    | Provides the FreeDyn Optimization Toolbox the necessary parameters              |
-| user_fcts.py | Definition of cost functional and final constraints including their derivatives |
+| File name `*.py`               | Tasks                                                                           |
+|--------------------------------|---------------------------------------------------------------------------------|
+| `main_*`                       | Provides the FreeDyn Optimization Toolbox the necessary parameters              |
+| `user_fcts`                    | Definition of cost functional and final constraints including their derivatives |
+| `templates/template_user_fcts` | Template of `user_fcts.py` for a custom optimization                            |
 
 ### Files of FreeDyn Optimization Toolbox
 
-| File name                         | Tasks                                                                 |
-|-----------------------------------|-----------------------------------------------------------------------|
-| __init__.py                       | Integration of methods based on the optimization task                 |
-| adjGrad_wrt_FD_param.py           | Computes adjoint gradients - Parameter-Identification                 |
-| adjGrad_wrt_u_and_tF_FDOP.py      | Computes adjoint gradients - Time-Optimal Control Problem             |
-| adjGrad_wrt_u_FDOP.py             | Computes adjoint gradients - Optimal Control Problem                  |
-| BDF_core.py                       | Backward Differentiation Formula - common functions and memory buffer |
-| BDF_dense_physical_time.py        | BDF order 1 and 2 for dense system matrices                           |
-| BDF_sparse_physical_time.py       | BDF order 1 and 2 for sparse system matrices                          |
-| consistent_boundary_conditions.py | Provides consistent boundary conditions for the adjoint systems       |
-| control_cubSPL_zeroClamped.py     | Provides cubic spline interpolation for control                       |
-| FreeDyn_management.py             | Interface to FreeDyn & its API                                        |
-| FreeDyn_optim_buffers.py          | Memory buffers for FreeDyn system matrices and derivatives            |
-| optimization_task.py              | Defines the optimization problem                                      |
-| toolbox.py                        | Interface to third-party optimization toolbox                         |
-| update_optim_vars_if_changed.py   | Reuse or compute solution in FreeDyn                                  |
+| File name `*.py`                           | Tasks                                                                 |
+|--------------------------------------------|-----------------------------------------------------------------------|
+| `__init__`                                 | Integration of methods based on the optimization task                 |
+| `adj_grad_wrt_freedyn_param`               | Computes adjoint gradients - Parameter-Identification                 |
+| `adj_grad_wrt_u_grid_nodes`                | Computes adjoint gradients - Optimal Control Problem                  |
+| `adj_grad_wrt_u_grid_nodes_and_final_time` | Computes adjoint gradients - Time-Optimal Control Problem             |
+| `bdf_routine_core`                         | Backward Differentiation Formula - common functions and memory buffer |
+| `bdf_routine_dense_physical_time`          | BDF order 1 and 2 for dense system matrices                           |
+| `bdf_routine_sparse_physical_time`         | BDF order 1 and 2 for sparse system matrices                          |
+| `consistent_boundary_conditions`           | Provides consistent boundary conditions for the adjoint systems       |
+| `ctrl_cubic_spline_zero_clamped`           | Provides cubic spline interpolation for control                       |
+| `freedyn_management`                       | Interface to FreeDyn & its API                                        |
+| `freedyn_optim_buffers`                    | Memory buffers for FreeDyn system matrices and derivatives            |
+| `optimization_task`                        | Defines the optimization problem                                      |
+| `toolbox`                                  | Interface to third-party optimization toolbox                         |
+| `update_optim_vars_if_changed`             | Reuse or compute solution in FreeDyn                                  |
